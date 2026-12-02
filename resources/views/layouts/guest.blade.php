@@ -16,13 +16,7 @@
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                @if (session('success'))
-                    <x-alert type="success" :message="session('success')" class="mb-5" />
-                @endif
-
-                @if (session('error'))
-                    <x-alert type="error" :message="session('error')" class="mb-5" />
-                @endif
+                <x-flash />
 
                 @yield('content')
             </div>

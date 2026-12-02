@@ -72,6 +72,7 @@ class PortalController extends Controller
                 'car_insurance_rate' => (float) config('rental.car_insurance_rate', 0.10),
                 'motorcycle_weekly_discount_rate' => (float) config('rental.motorcycle_weekly_discount_rate', 0.10),
                 'motorcycle_weekly_min_days' => (int) config('rental.motorcycle_weekly_min_days', 7),
+                'dp_rate' => (float) config('rental.dp_rate', 0.30),
             ],
         ]);
     }

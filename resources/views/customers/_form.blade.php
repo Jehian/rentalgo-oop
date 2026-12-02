@@ -1,6 +1,6 @@
 @php($customer = $customer ?? null)
 
-<x-card title="Data Pelanggan" subtitle="Lengkapi identitas pelanggan sesuai dokumen yang berlaku.">
+<x-card title="Data Pelanggan">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
         <x-input
             name="name"

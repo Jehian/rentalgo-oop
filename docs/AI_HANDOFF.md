@@ -64,7 +64,8 @@ Kontrak ini sudah tersedia di `main` dan boleh dipakai Phase 3–4:
 
 ### 3.2 Enum
 
-`UserRole`, `VehicleType`, `VehicleStatus`, `RentalStatus`, `PaymentMethod`, `PaymentStatus`.
+`UserRole`, `VehicleType`, `VehicleStatus`, `RentalStatus`, `PaymentMethod`, `PaymentStatus`, dan
+`PaymentPlan` (Phase 5: bayar lunas / DP).
 Semua memiliki method `label()` untuk UI.
 
 ### 3.3 Domain OOP
@@ -223,6 +224,7 @@ screenshot Phase 4 selesai. PR #4 sudah di-merge ke `main`.
 - Laporan akhir 8 bagian, slide, rehearsal.
 - Verifikasi traceability, LOC, class, tabel, fitur tambahan.
 - Bonus REST API, invoice PDF, dan notifikasi booking (polling) sudah diimplementasikan di cabang `phase/05-integration` (ADR-033).
+- Antarmuka dashboard: pesan flash/validasi dan toast memakai SweetAlert2 lewat `x-flash` (ADR-035), lonceng punya dropdown riwayat booking, sidebar dapat di-collapse (atribut `data-sidebar-collapsed` + `localStorage`). Setelah menarik perubahan ini jalankan `npm install`.
 - Perbarui contribution log.
 
 ## 5. Environment dan Perintah

@@ -7,7 +7,6 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pelanggan</h1>
-                <p class="text-sm text-slate-500">Kelola data pelanggan dan lihat riwayat rentalnya.</p>
             </div>
 
             <x-button :href="route('customers.create')">+ Tambah Pelanggan</x-button>
@@ -103,7 +102,6 @@
                             <tr>
                                 <td colspan="5" class="px-5 py-12 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada pelanggan.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Tambahkan pelanggan pertama untuk mulai mencatat rental.</p>
                                 </td>
                             </tr>
                         @endforelse

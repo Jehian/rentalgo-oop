@@ -190,7 +190,7 @@ UAS mewajibkan minimal **dua** fitur tambahan. RentalGo menargetkan enam:
 | FR-BONUS-01 | REST API sederhana (read-only kendaraan/rental) | +3 | Diimplementasikan (Phase 5) |
 | FR-BONUS-02 | Export PDF sederhana (invoice rental) | +2 | Diimplementasikan (Phase 5) |
 | FR-BONUS-03 | GitHub commit aktif dan rapi | +2 | Direncanakan melalui workflow commit |
-| FR-BONUS-04 | Real-time notification (booking baru untuk Admin/Staff, polling 5 detik) | +3 | Diimplementasikan (Phase 5) |
+| FR-BONUS-04 | Real-time notification (booking baru untuk Admin/Staff: lonceng + dropdown riwayat, toast hilang otomatis, polling 5 detik) | +3 | Diimplementasikan (Phase 5) |
 | FR-BONUS-05 | Docker deployment | +3 | **Tidak digunakan** (keputusan pemilik proyek) |
 
 ### 6.10 Portal Pelanggan (Customer Self-Service)
@@ -199,7 +199,7 @@ UAS mewajibkan minimal **dua** fitur tambahan. RentalGo menargetkan enam:
 |---|---|---|
 | FR-PORTAL-01 | Halaman utama (`/`) menampilkan landing page dan katalog kendaraan publik dengan pencarian, filter tipe/ketersediaan, pengurutan harga, dan pagination. | M |
 | FR-PORTAL-02 | Halaman detail kendaraan publik menampilkan spesifikasi, status ketersediaan, aturan tarif mobil/motor, dan estimasi biaya sewa. | M |
-| FR-PORTAL-03 | Pelanggan yang login dapat membuat booking rental mandiri pada kendaraan tersedia melalui `RentalService`, opsional memilih metode pembayaran awal (pending). | M |
+| FR-PORTAL-03 | Pelanggan yang login dapat membuat booking rental mandiri pada kendaraan tersedia melalui `RentalService`, wajib memilih skema pembayaran (bayar lunas atau DP, sisa dilunasi di tempat) dan metode pembayaran pertama; pembayaran dibuat berstatus pending dan dikonfirmasi Admin/Staff (lihat BR-19). | M |
 | FR-PORTAL-04 | Pelanggan dapat melihat daftar dan detail riwayat rental serta status pembayaran pribadinya, dan membatalkan rental aktif pribadinya. | M |
 | FR-PORTAL-05 | Pelanggan dapat melihat dan memperbarui profil pribadi (nama, telepon, NIK, nomor SIM, alamat). | M |
 
@@ -248,6 +248,7 @@ UAS mewajibkan minimal **dua** fitur tambahan. RentalGo menargetkan enam:
 | BR-16 | Pendapatan dashboard dihitung dari pembayaran berstatus `paid`. |
 | BR-17 | Semua nominal menggunakan Rupiah (IDR) dan dua digit desimal di database. |
 | BR-18 | Waktu sistem menggunakan timezone Asia/Jakarta. |
+| BR-19 | Skema pembayaran booking pelanggan: **bayar lunas** (1 pembayaran sebesar total sewa) atau **DP** (pembayaran DP sebesar `dp_rate` × total, default 30%, dengan metode pilihan pelanggan, ditambah pembayaran "Pelunasan di tempat" untuk sisanya dengan metode tunai). Semua pembayaran awal berstatus `pending` sampai Admin/Staff menekan "Tandai Lunas" setelah uang diterima. Tidak ada refund otomatis saat rental dibatalkan; pembayaran yang sudah `paid` ditangani manual. |
 
 ### 8.2 Alur Rental (Workflow)
 
@@ -323,6 +324,7 @@ UAS mewajibkan minimal tiga entitas dengan tambah, edit, hapus, dan detail. Rent
 | Version control | Git + GitHub | Branch per fase, PR untuk implementasi |
 | Grafik | Chart.js (Phase 2) | Dependency ditambahkan saat dibutuhkan |
 | PDF | Dompdf (`dompdf/dompdf` 3.x) | Export invoice rental (bonus) |
+| Dialog/toast | SweetAlert2 (`sweetalert2` 11.x) | Pesan sukses/error/validasi dan toast notifikasi booking (ADR-035) |
 
 Tidak digunakan: Bootstrap, framework JavaScript SPA, Breeze/Jetstream, Docker, Pest.
 

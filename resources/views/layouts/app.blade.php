@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — RentalGo</title>
+    <script>
+        // Pulihkan sidebar yang di-collapse sebelum halaman digambar agar tidak berkedip.
+        if (localStorage.getItem('rentalgo.sidebarCollapsed') === '1') document.documentElement.setAttribute('data-sidebar-collapsed', '');
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans text-slate-800 antialiased">
@@ -18,10 +22,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                     </svg>
                 </span>
-                <div class="min-w-0">
-                    <p class="truncate text-base font-bold tracking-tight text-white">RentalGo</p>
-                    <p class="truncate text-xs text-slate-400">Sistem Rental Kendaraan</p>
-                </div>
+                <p class="min-w-0 truncate text-base font-bold tracking-tight text-white">RentalGo</p>
             </div>
 
             @php
@@ -122,53 +123,46 @@
             </div>
         </aside>
 
-        <div class="lg:pl-72">
+        <div data-sidebar-content class="transition-[padding-left] duration-200 ease-in-out lg:pl-72">
             <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
                 <div class="flex h-16 items-center gap-4 px-4 sm:px-6 lg:px-8">
-                    <button type="button" data-sidebar-toggle class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+                    <button type="button" data-sidebar-toggle class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tampilkan atau sembunyikan menu navigasi" aria-expanded="false" aria-controls="sidebar">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
                     </button>
 
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold text-slate-900">@yield('title', 'Dashboard')</p>
-                        <p class="hidden truncate text-xs text-slate-500 sm:block">RentalGo — Sistem Informasi Rental Kendaraan</p>
-                    </div>
+                    <p class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">@yield('title', 'Dashboard')</p>
 
                     <div class="flex items-center gap-3">
-                        <a
-                            href="{{ route('rentals.index') }}"
-                            data-booking-notify
-                            data-booking-url="{{ route('notifications.bookings') }}"
-                            class="relative rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
-                            aria-label="Booking baru dari pelanggan"
-                        >
-                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                            </svg>
-                            <span data-booking-badge class="absolute -right-0.5 -top-0.5 hidden min-w-5 rounded-full bg-rose-500 px-1.5 text-center text-[10px] font-bold leading-5 text-white">0</span>
-                        </a>
-                        <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline">{{ auth()->user()->role->label() }}</span>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </span>
+                        <div class="relative" data-booking-notify data-booking-url="{{ route('notifications.bookings') }}">
+                            <button
+                                type="button"
+                                data-booking-toggle
+                                class="relative rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+                                aria-label="Notifikasi booking pelanggan"
+                                aria-expanded="false"
+                                aria-controls="booking-panel"
+                            >
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                                </svg>
+                                <span data-booking-badge class="absolute -right-0.5 -top-0.5 hidden min-w-5 rounded-full bg-rose-500 px-1.5 text-center text-[10px] font-bold leading-5 text-white">0</span>
+                            </button>
+
+                            <div id="booking-panel" data-booking-panel hidden class="fixed inset-x-3 top-[4.25rem] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+                                <p class="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Notifikasi</p>
+                                <ul data-booking-list class="max-h-80 divide-y divide-slate-100 overflow-y-auto"></ul>
+                                <p data-booking-empty class="px-4 py-8 text-center text-sm text-slate-500">Belum ada booking dari pelanggan.</p>
+                                <a href="{{ route('rentals.index') }}" class="block border-t border-slate-100 px-4 py-3 text-center text-sm font-medium text-indigo-600 transition hover:bg-slate-50">Lihat semua rental</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </header>
 
             <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                @if (session('success'))
-                    <x-alert type="success" :message="session('success')" class="mb-6" />
-                @endif
-
-                @if (session('error'))
-                    <x-alert type="error" :message="session('error')" class="mb-6" />
-                @endif
-
-                @if ($errors->any())
-                    <x-alert type="error" message="Periksa kembali data yang Anda masukkan." class="mb-6" />
-                @endif
+                <x-flash :validation="true" />
 
                 @yield('content')
             </main>

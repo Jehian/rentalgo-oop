@@ -108,7 +108,12 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($rental->payments as $payment)
                             <tr>
-                                <td class="whitespace-nowrap px-5 py-3 font-medium text-slate-900">{{ $payment->payment_code }}</td>
+                                <td class="whitespace-nowrap px-5 py-3 font-medium text-slate-900">
+                                    {{ $payment->payment_code }}
+                                    @if ($payment->notes)
+                                        <span class="block text-xs font-normal text-slate-500">{{ $payment->notes }}</span>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-slate-700">{{ $payment->method->label() }}</td>
                                 <td class="whitespace-nowrap px-5 py-3">
                                     <x-status-badge :status="$payment->status" />

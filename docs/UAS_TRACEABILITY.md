@@ -134,7 +134,7 @@ Pemetaan dokumentasi UAS:
 |---|---|---|---|---|---|
 | UAS-BON-01 | REST API sederhana | +3 | `routes/api.php`: `GET /api/vehicles`, `/api/vehicles/{id}` (publik); `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic Admin/Staff) | `ApiTest` + uji manual curl | Implemented |
 | UAS-BON-02 | Export PDF/Excel | +2 | Invoice rental PDF: `InvoiceService`, `RentalController@invoice`, `views/rentals/invoice` (Dompdf) | `RentalInvoiceTest` + uji manual PDF | Implemented |
-| UAS-BON-03 | Real-time notification | +3 | Notifikasi booking baru (polling 5 detik): `BookingNotificationController`, lonceng + toast di `layouts/app` | `BookingNotificationTest` + uji manual browser | Implemented |
+| UAS-BON-03 | Real-time notification | +3 | Notifikasi booking baru (polling 5 detik): `BookingNotificationController`, lonceng + dropdown riwayat + toast (SweetAlert2) di `layouts/app` | `BookingNotificationTest` + uji manual browser | Implemented |
 | UAS-BON-04 | Docker deployment | +3 | Tidak digunakan (keputusan pemilik proyek) | — | Not Pursued |
 | UAS-BON-05 | GitHub commit aktif & rapi | +2 | Conventional Commits, branch per fase, PR | Riwayat Git | In Progress |
 | UAS-BON-06 | Total bonus maksimal 10 | 10 | Target 10 poin: REST API 3 + PDF 2 + real-time 3 + commit 2 (Docker tidak dipakai) | Rekap bonus | Planned |

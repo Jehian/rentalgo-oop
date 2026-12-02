@@ -21,7 +21,7 @@ Sudah tersedia (Phase 2–4):
 
 - Portal pelanggan publik: katalog kendaraan (`/`), pencarian, filter tipe/status, sorting tarif, detail kendaraan, dan estimasi biaya otomatis.
 - Registrasi pelanggan publik (`/customer/register`), login, logout, session, serta pemisahan akses Admin, Staff (`operator`), dan Pelanggan (`customer`).
-- Booking mandiri pelanggan, riwayat dan detail pesanan pribadi, pembatalan rental aktif pribadi, serta pengelolaan profil pelanggan.
+- Booking mandiri pelanggan dengan pilihan bayar lunas atau DP (sisa dilunasi di tempat, lalu dikonfirmasi Admin/Staff), riwayat dan detail pesanan pribadi, pembatalan rental aktif pribadi, serta pengelolaan profil pelanggan.
 - Layout responsif operator (`app.blade.php`) dan layout publik/pelanggan (`public.blade.php`).
 - Dashboard Admin/Staff: ringkasan, grafik pendapatan enam bulan, komposisi status kendaraan, dan rental terbaru.
 - CRUD pelanggan: daftar dengan pencarian/sorting/pagination, tambah, edit, detail + riwayat rental, dan soft delete khusus Admin.
@@ -34,7 +34,8 @@ Bonus (Phase 5, cabang `phase/05-integration`):
 
 - REST API read-only: `GET /api/vehicles`, `/api/vehicles/{id}` (publik) dan `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic dengan akun Admin/Staff). Contoh: `curl http://127.0.0.1:8000/api/vehicles`.
 - Export invoice rental ke PDF: tombol "Unduh Invoice (PDF)" di halaman detail rental.
-- Notifikasi booking baru dari pelanggan di dashboard Admin/Staff (lonceng + toast, polling tiap 5 detik).
+- Notifikasi booking baru dari pelanggan di dashboard Admin/Staff: lonceng dengan dropdown riwayat booking terbaru (yang belum dibaca ditandai) dan toast yang hilang sendiri, polling tiap 5 detik.
+- Antarmuka dashboard: pesan sukses/error/validasi memakai SweetAlert2, dan sidebar dapat di-collapse ke kiri (pilihan diingat per browser).
 
 Direncanakan (Phase 5):
 
@@ -62,7 +63,7 @@ chart (UAS mewajibkan minimal dua).
 | Framework | Laravel 13 |
 | Database utama | MySQL 8+/9.x (MariaDB kompatibel) |
 | Database test | SQLite in-memory |
-| Frontend | Blade, Tailwind CSS 4, Vite 8, Chart.js 4 |
+| Frontend | Blade, Tailwind CSS 4, Vite 8, Chart.js 4, SweetAlert2 11 |
 | PDF | Dompdf 3 (`dompdf/dompdf`) |
 | Testing | PHPUnit 12 |
 | Code style | Laravel Pint |

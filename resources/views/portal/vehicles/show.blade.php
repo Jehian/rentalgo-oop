@@ -100,6 +100,7 @@
                         data-car-insurance-rate="{{ $pricingConfig['car_insurance_rate'] }}"
                         data-motorcycle-discount-rate="{{ $pricingConfig['motorcycle_weekly_discount_rate'] }}"
                         data-motorcycle-min-days="{{ $pricingConfig['motorcycle_weekly_min_days'] }}"
+                        data-dp-rate="{{ $pricingConfig['dp_rate'] }}"
                         class="space-y-4"
                     >
                         @if (! $vehicle->isAvailable())
@@ -139,20 +140,45 @@
                                     data-booking-end
                                 />
 
+                                <fieldset class="space-y-2">
+                                    <legend class="block text-sm font-medium text-slate-700">Skema Pembayaran</legend>
+
+                                    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
+                                        <input type="radio" name="payment_plan" value="full" data-payment-plan class="mt-1" @checked(old('payment_plan', 'full') === 'full')>
+                                        <span>
+                                            <span class="block font-medium text-slate-900">Bayar Lunas</span>
+                                            <span class="block text-xs text-slate-500">Seluruh tagihan dibayar sekarang.</span>
+                                        </span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
+                                        <input type="radio" name="payment_plan" value="dp" data-payment-plan class="mt-1" @checked(old('payment_plan') === 'dp')>
+                                        <span>
+                                            <span class="block font-medium text-slate-900">DP {{ (int) round($pricingConfig['dp_rate'] * 100) }}%</span>
+                                            <span class="block text-xs text-slate-500">Sisanya dilunasi langsung di tempat.</span>
+                                        </span>
+                                    </label>
+
+                                    @error('payment_plan')
+                                        <p class="text-sm text-rose-600">{{ $message }}</p>
+                                    @enderror
+                                </fieldset>
+
                                 <div class="space-y-1.5">
-                                    <label for="payment_method" class="block text-sm font-medium text-slate-700">Metode Pembayaran (Opsional)</label>
+                                    <label for="payment_method" class="block text-sm font-medium text-slate-700">Metode Pembayaran</label>
                                     <select
                                         id="payment_method"
                                         name="payment_method"
+                                        required
                                         class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
                                     >
-                                        <option value="">Bayar nanti</option>
                                         @foreach (\App\Enums\PaymentMethod::cases() as $method)
-                                            <option value="{{ $method->value }}" @selected(old('payment_method') === $method->value)>
-                                                {{ $method->label() }} (Pending)
+                                            <option value="{{ $method->value }}" @selected(old('payment_method', 'transfer') === $method->value)>
+                                                {{ $method->label() }}
                                             </option>
                                         @endforeach
                                     </select>
+                                    <p class="text-xs text-slate-500">Untuk pembayaran pertama. Pelunasan di tempat dibayar tunai. Admin/Staff mengonfirmasi setelah uang diterima.</p>
                                     @error('payment_method')
                                         <p class="text-sm text-rose-600">{{ $message }}</p>
                                     @enderror
@@ -179,6 +205,12 @@
                                     <div class="mt-1.5 flex justify-between border-t border-slate-200 pt-1.5">
                                         <span class="font-medium text-slate-700">Estimasi Total</span>
                                         <span class="font-bold text-slate-900" data-estimate-total>
+                                            Rp {{ number_format((float) \App\Domain\Vehicles\VehicleFactory::fromModel($vehicle)->calculateRentalCost(1), 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                    <div class="mt-1.5 flex justify-between border-t border-slate-200 pt-1.5">
+                                        <span class="text-slate-600">Dibayar Sekarang</span>
+                                        <span class="font-medium text-slate-900" data-estimate-pay-now>
                                             Rp {{ number_format((float) \App\Domain\Vehicles\VehicleFactory::fromModel($vehicle)->calculateRentalCost(1), 0, ',', '.') }}
                                         </span>
                                     </div>

@@ -9,7 +9,6 @@
                 ← Kembali ke Detail Pelanggan
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Edit Pelanggan</h1>
-            <p class="text-sm text-slate-500">Perbarui data identitas dan kontak {{ $customer->name }}.</p>
         </div>
 
         <form method="POST" action="{{ route('customers.update', $customer) }}" class="space-y-6">

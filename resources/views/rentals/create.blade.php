@@ -9,7 +9,6 @@
                 ← Kembali ke Transaksi Rental
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Buat Transaksi Rental</h1>
-            <p class="text-sm text-slate-500">Pilih pelanggan, kendaraan tersedia, dan rentang tanggal sewa.</p>
         </div>
 
         <form
@@ -24,7 +23,7 @@
             @csrf
 
             <div class="space-y-6 lg:col-span-2">
-                <x-card title="Detail Sewa" subtitle="Ketersediaan kendaraan dan total biaya akan dihitung otomatis oleh RentalService.">
+                <x-card title="Detail Sewa">
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div class="space-y-1.5 md:col-span-2">
                             <label for="customer_id" class="block text-sm font-medium text-slate-700">Pelanggan</label>

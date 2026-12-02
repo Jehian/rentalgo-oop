@@ -110,4 +110,17 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Dashboard');
     }
+
+    public function test_layout_has_collapsible_sidebar_hooks_and_no_redundant_subtitles(): void
+    {
+        $staff = User::factory()->staff()->create();
+
+        $this->actingAs($staff)
+            ->get('/dashboard')
+            ->assertSee('data-sidebar-toggle', false)
+            ->assertSee('data-sidebar-content', false)
+            ->assertSee('rentalgo.sidebarCollapsed', false)
+            ->assertDontSee('Sistem Rental Kendaraan')
+            ->assertDontSee('Sistem Informasi Rental Kendaraan');
+    }
 }

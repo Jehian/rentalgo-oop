@@ -40,6 +40,8 @@ manusia ditandai `Proposed`; keputusan yang sudah menjadi baseline proyek ditand
 | ADR-031 | Aturan transaksi rental, pembayaran 1:N, dan validasi overlap | Accepted (diimplementasikan Phase 4) |
 | ADR-032 | Aturan kolaborasi lebih fleksibel (tanpa aturan review; docs kecil ke main; fase paralel) | Proposed |
 | ADR-033 | Implementasi bonus: REST API, invoice PDF, notifikasi booking (polling) | Accepted (keputusan pemilik proyek) |
+| ADR-034 | Skema pembayaran booking pelanggan: bayar lunas atau DP | Accepted (keputusan pemilik proyek) |
+| ADR-035 | SweetAlert2 untuk pesan flash, dialog validasi, dan toast notifikasi | Accepted (permintaan pemilik proyek) |
 
 ---
 
@@ -592,10 +594,45 @@ manual melalui `migrate:fresh --seed` dan smoke test browser.
 **Keputusan:**
 - **REST API read-only** (`routes/api.php`, dimuat dari `bootstrap/app.php`, stateless). `GET /api/vehicles` dan `GET /api/vehicles/{id}` publik; `GET /api/rentals` dan `GET /api/rentals/{id}` memakai HTTP Basic dengan akun Admin/Staff. Semua endpoint dibatasi 60 permintaan per menit. NIK, SIM, telepon, dan alamat pelanggan tidak ikut dikirim.
 - **Export PDF** hanya satu fitur: invoice rental (`InvoiceService`, `RentalController@invoice`) memakai paket baru `dompdf/dompdf` ^3.1 (sesuai PRD §10). Excel tidak dibuat karena bonus "Export PDF/Excel" bernilai +2 satu kali.
-- **Notifikasi booking baru** untuk Admin/Staff memakai polling tiap 5 detik ke `GET /notifications/bookings` (booking mandiri pelanggan = `rentals.user_id` NULL). Tampilan: lonceng dan toast di layout operator. Status "sudah dibaca" disimpan di `localStorage` browser, tanpa tabel baru.
+- **Notifikasi booking baru** untuk Admin/Staff memakai polling tiap 5 detik ke `GET /notifications/bookings` (booking mandiri pelanggan = `rentals.user_id` NULL). Tampilan: lonceng dengan dropdown riwayat 10 booking mandiri terbaru (yang belum dibaca ditandai) dan toast yang hilang sendiri di layout operator (lihat ADR-035). Status "sudah dibaca" disimpan di `localStorage` browser, tanpa tabel baru.
 
 **Alternatif:** WebSocket (Laravel Reverb/Pusher + Echo): menambah paket dan proses terpisah. Server-Sent Events: `php artisan serve` di Windows hanya satu proses sehingga koneksi yang terbuka memblokir seluruh aplikasi. Notifikasi database Laravel: butuh migration baru.
 
 **Konsekuensi:** "Real-time" berarti near real-time (maksimal sekitar 5 detik). Status baca tidak dibagi antar perangkat atau operator. HTTP Basic hanya aman lewat HTTPS; demo lokal memakai HTTP. Ada satu dependency Composer baru (`dompdf/dompdf`).
 
 **Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Implementasi ada di cabang `phase/05-integration` dan belum di-merge.
+
+## ADR-034 — Skema Pembayaran Booking Pelanggan: Bayar Lunas atau DP
+
+**Konteks:** Pemilik proyek ingin skema pembayaran yang sederhana tanpa payment gateway. Sebelumnya pelanggan hanya boleh memilih metode pembayaran secara opsional dan sistem selalu membuat satu pembayaran sebesar total sewa.
+
+**Keputusan:**
+- Saat booking, pelanggan **wajib** memilih satu skema: **bayar lunas** atau **DP**, plus metode pembayaran pertama (tunai atau transfer). Opsi "bayar nanti" dihapus.
+- **Bayar lunas:** satu pembayaran `pending` sebesar total sewa.
+- **DP:** dua pembayaran `pending`: "DP" sebesar `config('rental.dp_rate')` × total (default 30%, dibulatkan 2 desimal) dengan metode pilihan pelanggan, dan "Pelunasan di tempat" sebesar sisanya dengan metode tunai. Jumlah keduanya selalu sama dengan total sewa.
+- Tidak ada pembayaran online. Pelanggan membayar di luar sistem; **Admin/Staff mengonfirmasi** setiap pembayaran dengan "Tandai Lunas" setelah uang diterima (DP saat diterima, pelunasan saat pengambilan kendaraan).
+- Logika dipusatkan di `PaymentService::recordBookingPayments()` memakai enum `PaymentPlan`; label "DP 30%", "Pelunasan di tempat", dan "Bayar lunas" disimpan di kolom `payments.notes` sehingga tidak ada perubahan schema.
+
+**Alternatif:** Satu pembayaran DP saja, sisanya dicatat manual oleh Admin/Staff (lebih banyak langkah operator). DP yang diisi bebas oleh pelanggan (rawan salah hitung). Kolom `payments.type` baru (butuh migration).
+
+**Konsekuensi:** Persentase DP diubah di satu tempat (`config/rental.php`). Pembayaran yang sudah dibuat tidak ikut berubah bila total rental diedit setelah booking; Admin/Staff dapat mengubah pembayaran `pending`. Tidak ada refund otomatis: DP yang sudah `paid` tidak dikembalikan sistem saat rental dibatalkan dan ditangani manual.
+
+**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Implementasi lokal di `phase/05-integration`, belum di-commit.
+
+## ADR-035 — SweetAlert2 untuk Pesan dan Notifikasi
+
+**Konteks:** Pemilik proyek meminta SweetAlert untuk pesan di dashboard. Sebelumnya pesan sukses/error/validasi tampil sebagai kotak statis di atas halaman dan toast notifikasi booking dibuat manual. Saat menambah kendaraan, form tampak "mengulang" karena polling lonceng (tiap 5 detik) ikut menghabiskan flash data sesi (error validasi, input lama, pesan sukses) sebelum halaman tujuan dimuat.
+
+**Keputusan:**
+- Menambah dependency npm `sweetalert2` ^11 (lisensi MIT) yang dibundel Vite; ini permintaan eksplisit pemilik proyek (AGENTS.md §4). Dipasang sebagai `window.Swal` dengan warna tombol senada Tailwind agar skrip inline Blade dapat memakainya.
+- Komponen Blade `x-flash` merender pesan `success`/`error` (dan error validasi di layout operator dan publik) ke elemen tersembunyi `[data-flash]`. `resources/js/app.js` membacanya lalu menampilkan toast (sukses, hilang sendiri) atau dialog (error dan ringkasan validasi). Teks di-escape oleh Blade; judul dialog statis dan data dinamis hanya masuk sebagai teks.
+- Toast booking baru hilang sendiri setelah 6 detik, dapat ditutup atau diklik, dan hanya muncul sekali per booking (beberapa booking sekaligus diringkas menjadi satu toast). Riwayatnya ada di dropdown lonceng.
+- Endpoint polling memanggil `$request->session()->reflash()` dan klien mengirim header `X-Requested-With: XMLHttpRequest`, sehingga polling tidak menghapus flash data dan tidak tercatat sebagai halaman sebelumnya. Test regresi ada di `BookingNotificationTest`.
+- Foto kendaraan di atas 2 MB ditolak di browser dengan dialog sebelum diunggah; validasi server (Form Request) tetap berlaku.
+- Konfirmasi hapus/batal tetap memakai komponen `x-modal` agar perubahan kecil.
+
+**Alternatif:** Toast dan dialog buatan sendiri (lebih banyak kode JavaScript yang harus dirawat). Mengganti seluruh `x-modal` dengan SweetAlert (di luar kebutuhan).
+
+**Konsekuensi:** Bundel JavaScript bertambah. Anggota tim harus menjalankan `npm install` dan me-restart `npm run dev` setelah menarik perubahan ini. Pesan flash tidak terlihat jika JavaScript dimatikan; aplikasi memang tidak dirancang untuk mode tanpa JavaScript.
+
+**Status:** Accepted (permintaan pemilik proyek, 2026-12-02). Implementasi lokal di `phase/05-integration`, belum di-commit.

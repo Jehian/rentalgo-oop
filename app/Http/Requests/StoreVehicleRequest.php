@@ -81,6 +81,7 @@ class StoreVehicleRequest extends FormRequest
             'engine_cc.integer' => 'Kapasitas mesin harus berupa angka.',
             'engine_cc.min' => 'Kapasitas mesin minimal 50 cc.',
             'engine_cc.max' => 'Kapasitas mesin maksimal 2000 cc.',
+            'image.uploaded' => 'Foto gagal diunggah. Ukuran foto maksimal 2 MB.',
             'image.image' => 'Berkas gambar tidak valid.',
             'image.mimes' => 'Gambar harus berformat JPG, JPEG, PNG, atau WebP.',
             'image.max' => 'Ukuran gambar maksimal 2 MB.',

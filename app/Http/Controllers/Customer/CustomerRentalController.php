@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Enums\PaymentMethod;
-use App\Enums\PaymentStatus;
+use App\Enums\PaymentPlan;
 use App\Enums\RentalStatus;
 use App\Exceptions\UnsupportedVehicleTypeException;
 use App\Exceptions\VehicleNotAvailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\CustomerBookingRequest;
 use App\Models\Customer;
-use App\Models\Payment;
 use App\Models\Rental;
 use App\Models\Vehicle;
+use App\Services\PaymentService;
 use App\Services\RentalService;
-use App\Support\DocumentCodeGenerator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +25,7 @@ class CustomerRentalController extends Controller
 {
     public function __construct(
         private readonly RentalService $rentalService,
+        private readonly PaymentService $paymentService,
     ) {}
 
     public function index(Request $request): View
@@ -64,16 +64,11 @@ class CustomerRentalController extends Controller
                     $validated['notes'] ?? null,
                 );
 
-                if (! empty($validated['payment_method'])) {
-                    Payment::create([
-                        'payment_code' => DocumentCodeGenerator::paymentCode(),
-                        'rental_id' => $rental->id,
-                        'amount' => $rental->total_amount,
-                        'method' => PaymentMethod::from($validated['payment_method']),
-                        'status' => PaymentStatus::Pending,
-                        'notes' => 'Dibuat oleh pelanggan saat booking',
-                    ]);
-                }
+                $this->paymentService->recordBookingPayments(
+                    $rental,
+                    PaymentPlan::from($validated['payment_plan']),
+                    PaymentMethod::from($validated['payment_method']),
+                );
 
                 return $rental;
             });

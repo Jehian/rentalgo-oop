@@ -22,7 +22,7 @@ class BookingNotificationTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_first_request_only_returns_the_starting_point(): void
+    public function test_first_request_returns_history_but_no_unread_count(): void
     {
         $staff = User::factory()->staff()->create();
         $booking = Rental::factory()->create(['user_id' => null]);
@@ -30,10 +30,13 @@ class BookingNotificationTest extends TestCase
         $this->actingAs($staff)
             ->getJson(route('notifications.bookings'))
             ->assertOk()
-            ->assertExactJson(['latest_id' => $booking->id, 'count' => 0, 'items' => []]);
+            ->assertJsonPath('latest_id', $booking->id)
+            ->assertJsonPath('count', 0)
+            ->assertJsonCount(1, 'items')
+            ->assertJsonStructure(['items' => [['id', 'code', 'customer', 'vehicle', 'created_at', 'url']]]);
     }
 
-    public function test_only_new_self_bookings_are_returned(): void
+    public function test_history_lists_only_self_bookings_and_count_only_unread_ones(): void
     {
         $staff = User::factory()->staff()->create();
         $customer = Customer::factory()->create(['name' => 'Budi Santoso']);
@@ -47,16 +50,45 @@ class BookingNotificationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('latest_id', $new->id)
             ->assertJsonPath('count', 1)
-            ->assertJsonCount(1, 'items')
+            ->assertJsonCount(2, 'items')
             ->assertJsonPath('items.0.code', $new->rental_code)
             ->assertJsonPath('items.0.customer', 'Budi Santoso')
-            ->assertJsonPath('items.0.url', route('rentals.show', $new));
+            ->assertJsonPath('items.0.url', route('rentals.show', $new))
+            ->assertJsonPath('items.1.code', $old->rental_code);
 
         $this->actingAs($staff)
             ->getJson(route('notifications.bookings', ['after' => $new->id]))
             ->assertOk()
             ->assertJsonPath('count', 0)
-            ->assertJsonCount(0, 'items');
+            ->assertJsonCount(2, 'items');
+    }
+
+    public function test_history_is_limited_to_the_ten_newest_bookings(): void
+    {
+        $staff = User::factory()->staff()->create();
+        Rental::factory()->count(12)->create(['user_id' => null]);
+
+        $this->actingAs($staff)
+            ->getJson(route('notifications.bookings', ['after' => 0]))
+            ->assertOk()
+            ->assertJsonPath('count', 12)
+            ->assertJsonCount(10, 'items');
+    }
+
+    public function test_polling_between_submit_and_redirect_keeps_validation_errors_and_old_input(): void
+    {
+        $staff = User::factory()->staff()->create();
+
+        $this->actingAs($staff)
+            ->from(route('vehicles.create'))
+            ->post(route('vehicles.store'), ['brand' => 'Honda'])
+            ->assertRedirect(route('vehicles.create'));
+
+        $this->getJson(route('notifications.bookings'))->assertOk();
+
+        $this->get(route('vehicles.create'))
+            ->assertSee('Nomor polisi wajib diisi.')
+            ->assertSee('value="Honda"', false);
     }
 
     public function test_after_must_be_a_non_negative_integer(): void
@@ -76,6 +108,7 @@ class BookingNotificationTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('data-booking-notify', false)
+            ->assertSee('data-booking-panel', false)
             ->assertSee(route('notifications.bookings'), false);
     }
 }

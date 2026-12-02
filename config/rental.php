@@ -14,6 +14,9 @@ return [
 
     'late_fee_rate_per_day' => 0.50,
 
+    // Uang muka (DP) booking pelanggan: 0.30 = 30% dari total sewa. Isi antara 0 dan 1 (tidak termasuk).
+    'dp_rate' => 0.30,
+
     'image_disk' => 'public',
 
     'image_folder' => 'vehicles',

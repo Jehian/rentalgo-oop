@@ -1,27 +1,52 @@
 import Chart from 'chart.js/auto';
+import SweetAlert from 'sweetalert2';
+
+// SweetAlert2 dengan warna tombol senada Tailwind; juga dipakai skrip inline di Blade lewat window.Swal.
+const Swal = SweetAlert.mixin({ confirmButtonColor: '#4f46e5', confirmButtonText: 'Mengerti' });
+window.Swal = Swal;
 
 const sidebar = document.querySelector('[data-sidebar]');
 const overlay = document.querySelector('[data-sidebar-overlay]');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const desktop = window.matchMedia('(min-width: 64rem)');
+
+// Desktop: sidebar di-collapse ke kiri dan pilihannya diingat (atribut awal dipasang skrip di <head> layout).
+// Mobile: sidebar berupa drawer dengan overlay.
+function isSidebarOpen() {
+    return desktop.matches
+        ? !document.documentElement.hasAttribute('data-sidebar-collapsed')
+        : !sidebar?.classList.contains('-translate-x-full');
+}
+
+function syncSidebarToggle() {
+    sidebarToggle?.setAttribute('aria-expanded', isSidebarOpen() ? 'true' : 'false');
+}
 
 function setSidebar(open) {
     if (!sidebar || !overlay) {
         return;
     }
 
-    sidebar.classList.toggle('-translate-x-full', !open);
-    overlay.classList.toggle('hidden', !open);
-    sidebarToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (desktop.matches) {
+        document.documentElement.toggleAttribute('data-sidebar-collapsed', !open);
+        localStorage.setItem('rentalgo.sidebarCollapsed', open ? '0' : '1');
+    } else {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        overlay.classList.toggle('hidden', !open);
+    }
+
+    syncSidebarToggle();
 }
 
-sidebarToggle?.addEventListener('click', () => {
-    setSidebar(sidebar?.classList.contains('-translate-x-full') ?? false);
-});
+sidebarToggle?.addEventListener('click', () => setSidebar(!isSidebarOpen()));
 
 overlay?.addEventListener('click', () => setSidebar(false));
 
+desktop.addEventListener('change', syncSidebarToggle);
+syncSidebarToggle();
+
 document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !desktop.matches) {
         setSidebar(false);
     }
 });
@@ -66,6 +91,9 @@ if (bookingEstimator) {
     const endInput = bookingEstimator.querySelector('[data-booking-end]');
     const daysEl = bookingEstimator.querySelector('[data-estimate-days]');
     const totalEl = bookingEstimator.querySelector('[data-estimate-total]');
+    const payNowEl = bookingEstimator.querySelector('[data-estimate-pay-now]');
+    const planInputs = bookingEstimator.querySelectorAll('[data-payment-plan]');
+    const dpRate = Number(bookingEstimator.dataset.dpRate || 0.3);
 
     const vehicleType = bookingEstimator.dataset.vehicleType;
     const dailyRate = Number(bookingEstimator.dataset.dailyRate || 0);
@@ -88,6 +116,9 @@ if (bookingEstimator) {
         if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
             daysEl.textContent = 'Tanggal tidak valid';
             totalEl.textContent = '—';
+            if (payNowEl) {
+                payNowEl.textContent = '—';
+            }
             return;
         }
 
@@ -102,7 +133,14 @@ if (bookingEstimator) {
 
         daysEl.textContent = `${diffDays} hari`;
         totalEl.textContent = `Rp ${rupiahFormatter.format(Math.round(total))}`;
+
+        if (payNowEl) {
+            const plan = [...planInputs].find((input) => input.checked)?.value;
+            payNowEl.textContent = `Rp ${rupiahFormatter.format(Math.round(plan === 'dp' ? total * dpRate : total))}`;
+        }
     };
+
+    planInputs.forEach((input) => input.addEventListener('change', updateEstimate));
 
     startInput?.addEventListener('change', () => {
         if (endInput && startInput.value && (!endInput.value || endInput.value < startInput.value)) {
@@ -264,45 +302,152 @@ if (paymentForm) {
     syncPaidAtVisibility();
 }
 
-// Notifikasi booking baru dari pelanggan: polling tiap 5 detik (near real-time, tanpa WebSocket).
+// Toast SweetAlert2: hilang sendiri (progress bar), berhenti saat di-hover, bisa ditutup manual.
+const toast = (options, onClick) => Swal.fire({
+    toast: true,
+    position: 'bottom-end',
+    showConfirmButton: false,
+    showCloseButton: true,
+    timer: 6000,
+    timerProgressBar: true,
+    didOpen: (element) => {
+        element.addEventListener('mouseenter', Swal.stopTimer);
+        element.addEventListener('mouseleave', Swal.resumeTimer);
+        element.addEventListener('click', (event) => {
+            if (onClick && !event.target.closest('.swal2-close')) {
+                // Tanpa stopPropagation, handler "klik di luar dropdown" langsung menutup dropdown yang baru dibuka.
+                event.stopPropagation();
+                onClick();
+            }
+        });
+    },
+    ...options,
+});
+
+// Pesan dari server (sukses, gagal, error validasi, lihat components/flash.blade.php):
+// sukses berupa toast, gagal/validasi berupa dialog yang menunggu tombol "Mengerti".
+const flash = document.querySelector('[data-flash]');
+
+if (flash) {
+    const messages = (type) => [...flash.querySelectorAll(`[data-flash-type="${type}"]`)].map((item) => item.textContent.trim());
+    const validation = messages('validation');
+    const problems = [...messages('error'), ...validation];
+    const [success] = messages('success');
+
+    if (problems.length > 0) {
+        const list = document.createElement('ul');
+        list.className = 'list-disc space-y-1 pl-5 text-left text-sm';
+        problems.forEach((problem) => {
+            const item = document.createElement('li');
+            item.textContent = problem;
+            list.appendChild(item);
+        });
+
+        Swal.fire({
+            icon: 'error',
+            title: validation.length > 0 ? 'Periksa kembali data Anda' : 'Gagal',
+            ...(problems.length === 1 ? { text: problems[0] } : { html: list }),
+        });
+    } else if (success) {
+        toast({ icon: 'success', title: 'Berhasil', text: success, timer: 4000 });
+    }
+}
+
+// Notifikasi booking mandiri pelanggan: lonceng Admin/Staff dengan dropdown riwayat (seperti notifikasi YouTube).
+// Polling tiap 5 detik (near real-time, tanpa WebSocket). Toast muncul sekali per booking lalu hilang sendiri.
 const bookingBell = document.querySelector('[data-booking-notify]');
 
 if (bookingBell) {
-    const storageKey = 'rentalgo.lastSeenBookingId';
+    const seenKey = 'rentalgo.lastSeenBookingId';
+    const alertedKey = 'rentalgo.lastAlertedBookingId';
+    const toggle = bookingBell.querySelector('[data-booking-toggle]');
+    const panel = bookingBell.querySelector('[data-booking-panel]');
+    const list = bookingBell.querySelector('[data-booking-list]');
+    const empty = bookingBell.querySelector('[data-booking-empty]');
     const badge = bookingBell.querySelector('[data-booking-badge]');
-    const shownIds = new Set();
+    const relativeTime = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
     let latestId = 0;
-
-    const toasts = document.createElement('div');
-    toasts.className = 'fixed right-4 top-20 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2';
-    toasts.setAttribute('aria-live', 'polite');
-    document.body.appendChild(toasts);
+    let unreadFrom = 0;
+    let items = [];
 
     const setBadge = (count) => {
-        if (!badge) {
-            return;
-        }
-
         badge.textContent = count > 9 ? '9+' : String(count);
         badge.classList.toggle('hidden', count === 0);
     };
 
-    const showToast = (item) => {
-        const toast = document.createElement('a');
-        toast.href = item.url;
-        toast.className = 'block rounded-xl border border-indigo-100 bg-white p-4 text-sm shadow-lg ring-1 ring-black/5 transition hover:bg-slate-50';
+    // Membuka dropdown berarti semua booking sudah dibaca dan tidak perlu diberi toast lagi.
+    const markRead = () => {
+        localStorage.setItem(seenKey, String(latestId));
+        localStorage.setItem(alertedKey, String(latestId));
+        setBadge(0);
+    };
 
-        const title = document.createElement('p');
-        title.className = 'font-semibold text-slate-900';
-        title.textContent = `Booking baru ${item.code}`;
+    const timeAgo = (iso) => {
+        const seconds = Math.round((new Date(iso) - Date.now()) / 1000);
+        const step = [['day', 86400], ['hour', 3600], ['minute', 60]].find(([, size]) => Math.abs(seconds) >= size);
 
-        const detail = document.createElement('p');
-        detail.className = 'mt-0.5 text-slate-600';
-        detail.textContent = `${item.customer ?? 'Pelanggan'} · ${item.vehicle}`;
+        return step ? relativeTime.format(Math.round(seconds / step[1]), step[0]) : 'baru saja';
+    };
 
-        toast.append(title, detail);
-        toasts.appendChild(toast);
-        setTimeout(() => toast.remove(), 8000);
+    const render = () => {
+        list.replaceChildren(...items.map((item) => {
+            const row = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = item.url;
+            link.className = `block px-4 py-3 text-sm transition hover:bg-slate-50 ${item.id > unreadFrom ? 'bg-indigo-50' : ''}`;
+
+            const title = document.createElement('p');
+            title.className = 'font-semibold text-slate-900';
+            title.textContent = `Booking baru ${item.code}`;
+
+            const detail = document.createElement('p');
+            detail.className = 'text-slate-600';
+            detail.textContent = `${item.customer ?? 'Pelanggan'} · ${item.vehicle}`;
+
+            const time = document.createElement('p');
+            time.className = 'mt-0.5 text-xs text-slate-400';
+            time.textContent = timeAgo(item.created_at);
+
+            link.append(title, detail, time);
+            row.appendChild(link);
+
+            return row;
+        }));
+        empty.hidden = items.length > 0;
+    };
+
+    const setOpen = (open) => {
+        if (panel.hidden !== open) {
+            return;
+        }
+
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+
+        if (open) {
+            render();
+            markRead();
+        } else {
+            unreadFrom = latestId;
+        }
+    };
+
+    const announce = (fresh) => {
+        const [newest] = fresh;
+
+        if (fresh.length === 1) {
+            toast(
+                { icon: 'info', title: 'Booking baru', text: `${newest.code} · ${newest.customer ?? 'Pelanggan'} · ${newest.vehicle}` },
+                () => { window.location.href = newest.url; },
+            );
+
+            return;
+        }
+
+        toast({ icon: 'info', title: `${fresh.length} booking baru`, text: 'Klik untuk melihat daftar notifikasi.' }, () => {
+            Swal.close();
+            setOpen(true);
+        });
     };
 
     const pollBookings = async () => {
@@ -310,12 +455,13 @@ if (bookingBell) {
             return;
         }
 
-        const lastSeen = localStorage.getItem(storageKey);
-        const query = lastSeen === null ? '' : `?after=${encodeURIComponent(lastSeen)}`;
+        const seen = localStorage.getItem(seenKey);
+        const query = seen === null ? '' : `?after=${encodeURIComponent(seen)}`;
 
         try {
             const response = await fetch(`${bookingBell.dataset.bookingUrl}${query}`, {
-                headers: { Accept: 'application/json' },
+                // X-Requested-With: polling bukan halaman yang dikunjungi, jangan dicatat sebagai "halaman sebelumnya".
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
             });
 
@@ -325,33 +471,50 @@ if (bookingBell) {
 
             const data = await response.json();
             latestId = data.latest_id;
+            items = data.items;
 
-            // Pertama kali, atau database di-reset: jadikan kondisi sekarang sebagai titik awal.
-            if (lastSeen === null || latestId < Number(lastSeen)) {
-                localStorage.setItem(storageKey, String(latestId));
-                setBadge(0);
+            // Pertama kali, atau database di-reset: kondisi sekarang dianggap sudah dibaca.
+            if (seen === null || latestId < Number(seen)) {
+                markRead();
+                unreadFrom = latestId;
+
                 return;
             }
 
+            // Dropdown sedang terbuka: booking baru langsung tampil di daftar, tidak perlu lencana/toast.
+            if (!panel.hidden) {
+                markRead();
+                render();
+
+                return;
+            }
+
+            unreadFrom = Number(seen);
             setBadge(data.count);
 
-            [...data.items].reverse().forEach((item) => {
-                if (!shownIds.has(item.id)) {
-                    shownIds.add(item.id);
-                    showToast(item);
-                }
-            });
+            const fresh = items.filter((item) => item.id > Number(localStorage.getItem(alertedKey) ?? seen));
+
+            // Jangan menimpa pesan lain yang sedang tampil; booking ini diumumkan pada polling berikutnya.
+            if (fresh.length > 0 && !Swal.isVisible()) {
+                localStorage.setItem(alertedKey, String(latestId));
+                announce(fresh);
+            }
         } catch {
             // Jaringan terputus: coba lagi pada polling berikutnya.
         }
     };
 
-    // Membuka daftar rental dianggap sudah membaca semua booking.
-    bookingBell.addEventListener('click', () => {
-        localStorage.setItem(storageKey, String(latestId));
-        setBadge(0);
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    document.addEventListener('click', (event) => {
+        if (!bookingBell.contains(event.target)) {
+            setOpen(false);
+        }
     });
-
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            setOpen(false);
+        }
+    });
     document.addEventListener('visibilitychange', pollBookings);
     setInterval(pollBookings, 5000);
     pollBookings();
