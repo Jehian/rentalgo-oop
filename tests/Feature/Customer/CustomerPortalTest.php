@@ -3,6 +3,7 @@
 namespace Tests\Feature\Customer;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPlan;
 use App\Enums\PaymentStatus;
 use App\Enums\RentalStatus;
 use App\Enums\VehicleStatus;
@@ -57,7 +58,7 @@ class CustomerPortalTest extends TestCase
             ->assertSee('Rp 300.000');
     }
 
-    public function test_customer_can_book_available_vehicle_with_pending_payment(): void
+    public function test_customer_can_book_available_vehicle_and_pay_in_full(): void
     {
         $customer = Customer::factory()->create();
         $vehicle = Vehicle::factory()->create([
@@ -72,6 +73,7 @@ class CustomerPortalTest extends TestCase
         $response = $this->actingAs($customer, 'customer')->post(route('customer.rentals.store', $vehicle), [
             'start_date' => $startDate,
             'end_date' => $endDate,
+            'payment_plan' => PaymentPlan::Full->value,
             'payment_method' => PaymentMethod::Transfer->value,
             'notes' => 'Ambil pagi hari',
         ]);
@@ -85,12 +87,80 @@ class CustomerPortalTest extends TestCase
         $this->assertSame('Ambil pagi hari', $rental->notes);
         $this->assertSame(VehicleStatus::Rented, $vehicle->fresh()->status);
 
+        $this->assertDatabaseCount('payments', 1);
         $this->assertDatabaseHas('payments', [
             'rental_id' => $rental->id,
             'amount' => 660000,
             'method' => PaymentMethod::Transfer->value,
             'status' => PaymentStatus::Pending->value,
+            'notes' => 'Bayar lunas',
         ]);
+    }
+
+    public function test_customer_can_book_with_down_payment_and_settle_the_rest_on_site(): void
+    {
+        config(['rental.dp_rate' => 0.5]);
+
+        $customer = Customer::factory()->create();
+        $vehicle = Vehicle::factory()->create([
+            'type' => VehicleType::Car,
+            'daily_rate' => 300000,
+            'status' => VehicleStatus::Available,
+        ]);
+
+        $this->actingAs($customer, 'customer')->post(route('customer.rentals.store', $vehicle), [
+            'start_date' => now()->addDay()->toDateString(),
+            'end_date' => now()->addDays(2)->toDateString(),
+            'payment_plan' => PaymentPlan::DownPayment->value,
+            'payment_method' => PaymentMethod::Transfer->value,
+        ]);
+
+        $rental = Rental::query()->where('customer_id', $customer->id)->firstOrFail();
+
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertDatabaseHas('payments', [
+            'rental_id' => $rental->id,
+            'amount' => 330000,
+            'method' => PaymentMethod::Transfer->value,
+            'status' => PaymentStatus::Pending->value,
+            'notes' => 'DP 50%',
+        ]);
+        $this->assertDatabaseHas('payments', [
+            'rental_id' => $rental->id,
+            'amount' => 330000,
+            'method' => PaymentMethod::Cash->value,
+            'status' => PaymentStatus::Pending->value,
+            'notes' => 'Pelunasan di tempat',
+        ]);
+    }
+
+    public function test_booking_requires_a_payment_plan_and_method(): void
+    {
+        $customer = Customer::factory()->create();
+        $vehicle = Vehicle::factory()->create(['status' => VehicleStatus::Available]);
+
+        $this->actingAs($customer, 'customer')
+            ->post(route('customer.rentals.store', $vehicle), [
+                'start_date' => now()->addDay()->toDateString(),
+                'end_date' => now()->addDays(2)->toDateString(),
+            ])
+            ->assertSessionHasErrors(['payment_plan', 'payment_method']);
+
+        $this->assertDatabaseCount('rentals', 0);
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_booking_form_offers_full_payment_or_down_payment(): void
+    {
+        $customer = Customer::factory()->create();
+        $vehicle = Vehicle::factory()->create();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('portal.vehicles.show', $vehicle))
+            ->assertOk()
+            ->assertSee('Bayar Lunas')
+            ->assertSee('DP 30%')
+            ->assertDontSee('Bayar nanti');
     }
 
     public function test_customer_cannot_book_unavailable_vehicle(): void
@@ -103,6 +173,8 @@ class CustomerPortalTest extends TestCase
             ->post(route('customer.rentals.store', $vehicle), [
                 'start_date' => now()->addDay()->toDateString(),
                 'end_date' => now()->addDays(2)->toDateString(),
+                'payment_plan' => PaymentPlan::Full->value,
+                'payment_method' => PaymentMethod::Transfer->value,
             ]);
 
         $response->assertRedirect(route('portal.vehicles.show', $vehicle));

@@ -35,7 +35,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <x-card title="Informasi Rental" subtitle="Pelanggan, kendaraan, dan periode sewa." class="lg:col-span-2">
+            <x-card title="Informasi Rental" class="lg:col-span-2">
                 <dl class="grid grid-cols-1 gap-5 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-xs text-slate-500">Pelanggan</dt>
@@ -105,7 +105,7 @@
                 </dl>
             </x-card>
 
-            <x-card title="Ringkasan Tagihan" subtitle="Total sewa, denda, dan status pembayaran">
+            <x-card title="Ringkasan Tagihan">
                 <dl class="space-y-3 text-sm">
                     <div class="flex justify-between">
                         <dt class="text-slate-600">Biaya Sewa</dt>
@@ -133,7 +133,7 @@
             </x-card>
         </div>
 
-        <x-card title="Riwayat Pembayaran" subtitle="Daftar transaksi pembayaran untuk rental ini." :padding="false">
+        <x-card title="Riwayat Pembayaran" :padding="false">
             @if ($rental->status !== \App\Enums\RentalStatus::Cancelled && $remainingBill > 0)
                 <x-slot:actions>
                     <x-button :href="route('payments.create', ['rental_id' => $rental->id])" variant="secondary" size="sm">
@@ -161,6 +161,9 @@
                                     <a href="{{ route('payments.show', $payment) }}" class="hover:text-indigo-600">
                                         {{ $payment->payment_code }}
                                     </a>
+                                    @if ($payment->notes)
+                                        <span class="block text-xs font-normal text-slate-500">{{ $payment->notes }}</span>
+                                    @endif
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-slate-700">{{ $payment->method->label() }}</td>
                                 <td class="whitespace-nowrap px-5 py-3">
@@ -188,7 +191,6 @@
                             <tr>
                                 <td colspan="6" class="px-5 py-10 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada catatan pembayaran.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Catat pembayaran melalui tombol di atas jika pelanggan sudah membayar.</p>
                                 </td>
                             </tr>
                         @endforelse

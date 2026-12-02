@@ -113,7 +113,12 @@
         <tbody>
             @forelse ($rental->payments as $payment)
                 <tr>
-                    <td>{{ $payment->payment_code }}</td>
+                    <td>
+                        {{ $payment->payment_code }}
+                        @if ($payment->notes)
+                            <br><span class="muted">{{ $payment->notes }}</span>
+                        @endif
+                    </td>
                     <td>{{ $payment->method->label() }}</td>
                     <td>{{ $payment->status->label() }}</td>
                     <td>{{ $payment->paid_at?->format('d/m/Y H:i') ?? '—' }}</td>

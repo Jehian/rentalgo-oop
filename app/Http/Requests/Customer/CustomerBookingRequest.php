@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPlan;
 use App\Models\Customer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,8 @@ class CustomerBookingRequest extends FormRequest
         return [
             'start_date' => ['required', 'date', 'after_or_equal:today'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+            'payment_plan' => ['required', Rule::enum(PaymentPlan::class)],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'notes' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -40,6 +42,9 @@ class CustomerBookingRequest extends FormRequest
             'end_date.required' => 'Tanggal selesai sewa wajib diisi.',
             'end_date.date' => 'Format tanggal selesai tidak valid.',
             'end_date.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+            'payment_plan.required' => 'Pilih skema pembayaran: bayar lunas atau DP.',
+            'payment_plan.enum' => 'Skema pembayaran tidak valid.',
+            'payment_method.required' => 'Pilih metode pembayaran.',
             'payment_method.enum' => 'Metode pembayaran tidak valid.',
             'notes.max' => 'Catatan maksimal 500 karakter.',
         ];

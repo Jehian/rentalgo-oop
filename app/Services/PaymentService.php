@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPlan;
 use App\Enums\PaymentStatus;
 use App\Enums\RentalStatus;
 use App\Models\Payment;
@@ -15,6 +16,37 @@ use InvalidArgumentException;
 
 class PaymentService
 {
+    /**
+     * Pembayaran saat pelanggan booking: bayar lunas (1 pembayaran) atau DP + pelunasan di tempat
+     * (2 pembayaran). Semuanya berstatus Menunggu sampai Admin/Staff mengonfirmasi dengan "Tandai Lunas".
+     *
+     * @return array<int, Payment>
+     */
+    public function recordBookingPayments(Rental $rental, PaymentPlan $plan, PaymentMethod $method): array
+    {
+        $total = (float) $rental->total_amount;
+
+        if ($plan === PaymentPlan::Full) {
+            return [$this->record($rental, ['amount' => $total, 'method' => $method, 'notes' => 'Bayar lunas'])];
+        }
+
+        $rate = (float) config('rental.dp_rate', 0.30);
+        $downPayment = round($total * $rate, 2);
+
+        return [
+            $this->record($rental, [
+                'amount' => $downPayment,
+                'method' => $method,
+                'notes' => 'DP '.(int) round($rate * 100).'%',
+            ]),
+            $this->record($rental, [
+                'amount' => round($total - $downPayment, 2),
+                'method' => PaymentMethod::Cash,
+                'notes' => 'Pelunasan di tempat',
+            ]),
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
