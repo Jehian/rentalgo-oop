@@ -61,7 +61,8 @@ diminta untuk review. Catatan review di repo belum ada.
 | CRUD pelanggan | Implemented & merged (Phase 3) |
 | CRUD kendaraan | Implemented & merged (Phase 3) |
 | Rental dan pembayaran | Implemented + merged (Phase 4) |
-| Test | 96 passed (499 assertions) |
+| Bonus UAS | REST API, invoice PDF, dan notifikasi booking (polling) Implemented di `phase/05-integration` (belum di-merge); Docker tidak dipakai |
+| Test | 109 passed (551 assertions) di `phase/05-integration`; 96 passed di `main` |
 | SQL dump | 0% (Phase 5) |
 | Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia |
 | Laporan akhir | 0% (Phase 5) |
@@ -195,7 +196,7 @@ Tidak ada pekerjaan implementasi lain yang berjalan.
 | Fitur tambahan | ≥ 2 | 6 | Tercapai: chart, search, pagination, sorting, filter, upload gambar |
 | LOC | ≥ 1000 | Target ≥ 1000 | Belum dihitung final |
 | Entitas CRUD | ≥ 3 | Pelanggan, kendaraan, pembayaran (+ lifecycle rental) | 3 dari 3 selesai |
-| Test suite | Wajib berjalan | Unit + feature | 96 passed (499 assertions) |
+| Test suite | Wajib berjalan | Unit + feature | 109 passed (551 assertions) di `phase/05-integration` |
 
 ## 8. Pertanyaan Terbuka / Blockers
 

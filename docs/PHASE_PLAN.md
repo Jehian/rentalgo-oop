@@ -262,10 +262,11 @@ dan setiap anggota memiliki bukti kontribusi yang dapat dinilai.
 - Screenshot desktop/mobile.
 - Laporan akhir sesuai 8 bagian dokumentasi UAS.
 - Slide presentasi dan pembagian materi.
-- Implementasi bonus yang direncanakan:
+- Implementasi bonus (sudah dikerjakan di cabang `phase/05-integration`, lihat ADR-033):
   - REST API read-only: `GET /api/vehicles`, `GET /api/vehicles/{vehicle}`,
     `GET /api/rentals`, `GET /api/rentals/{rental}`.
-  - Export PDF: invoice rental dan laporan rental.
+  - Export PDF: invoice rental (laporan rental tidak dibuat).
+  - Notifikasi booking baru untuk Admin/Staff (polling 5 detik).
   - Commit rapi dan aktif.
 - Verifikasi traceability, LOC ≥1000, class ≥8, tabel ≥4, fitur tambahan ≥2.
 - Rekonsiliasi contribution log berbasis task/commit dengan `git log`, phase report, PR, dan reviewer;

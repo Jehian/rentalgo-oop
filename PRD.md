@@ -187,10 +187,10 @@ UAS mewajibkan minimal **dua** fitur tambahan. RentalGo menargetkan enam:
 
 | ID | Fitur | Bonus UAS | Status |
 |---|---|---|---|
-| FR-BONUS-01 | REST API sederhana (read-only kendaraan/rental) | +3 | Direncanakan, Phase 5 |
-| FR-BONUS-02 | Export PDF sederhana (invoice/laporan rental) | +2 | Direncanakan, Phase 5 |
+| FR-BONUS-01 | REST API sederhana (read-only kendaraan/rental) | +3 | Diimplementasikan (Phase 5) |
+| FR-BONUS-02 | Export PDF sederhana (invoice rental) | +2 | Diimplementasikan (Phase 5) |
 | FR-BONUS-03 | GitHub commit aktif dan rapi | +2 | Direncanakan melalui workflow commit |
-| FR-BONUS-04 | Real-time notification | +3 | Tidak direncanakan |
+| FR-BONUS-04 | Real-time notification (booking baru untuk Admin/Staff, polling 5 detik) | +3 | Diimplementasikan (Phase 5) |
 | FR-BONUS-05 | Docker deployment | +3 | **Tidak digunakan** (keputusan pemilik proyek) |
 
 ### 6.10 Portal Pelanggan (Customer Self-Service)
@@ -291,7 +291,7 @@ UAS mewajibkan minimal tiga entitas dengan tambah, edit, hapus, dan detail. Rent
 - Database MySQL dengan minimal lima tabel dan relasi.
 - Unit/feature test untuk alur utama.
 - Dokumentasi, UML, SQL dump, dan presentasi.
-- Bonus yang direncanakan: REST API sederhana, export PDF, commit history rapi.
+- Bonus: REST API sederhana, export invoice PDF, notifikasi booking baru (polling), commit history rapi.
 
 ### 9.2 Out of Scope
 
@@ -299,7 +299,7 @@ UAS mewajibkan minimal tiga entitas dengan tambah, edit, hapus, dan detail. Rent
 - Email/SMS nyata (simulasi email tidak dipilih).
 - Multi-cabang, multi-gudang, atau multi-tenant.
 - Manajemen user lengkap (CRUD user) — akun disediakan via seeder.
-- GPS tracking, telematics, atau notifikasi real-time.
+- GPS tracking dan telematics.
 - Aplikasi mobile native.
 - Akuntansi lengkap, pajak, laporan keuangan formal.
 - Audit trail kompleks di luar timestamp dan status.
@@ -322,7 +322,7 @@ UAS mewajibkan minimal tiga entitas dengan tambah, edit, hapus, dan detail. Rent
 | Code style | Laravel Pint | PSR-12 |
 | Version control | Git + GitHub | Branch per fase, PR untuk implementasi |
 | Grafik | Chart.js (Phase 2) | Dependency ditambahkan saat dibutuhkan |
-| PDF | Dompdf (Phase 5) | Bonus yang direncanakan |
+| PDF | Dompdf (`dompdf/dompdf` 3.x) | Export invoice rental (bonus) |
 
 Tidak digunakan: Bootstrap, framework JavaScript SPA, Breeze/Jetstream, Docker, Pest.
 

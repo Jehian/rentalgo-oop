@@ -22,6 +22,11 @@ yang direncanakan, fase pengerjaan, dan metode verifikasi.
 > pengembalian + denda, pembatalan), dan 11 screenshot di `docs/assets/phase-04/`. Branch sudah
 > di-merge ke `main` (PR #4, `9bcdf98`).
 > Status `Verified` tetap menunggu bukti review PR #4 dan verifikasi E2E Phase 5.
+>
+> **Pembaruan Phase 5 (2026-12-02):** Bonus REST API, export invoice PDF, dan notifikasi booking
+> (polling) sudah diimplementasikan di cabang `phase/05-integration` (belum di-merge): 109 test
+> lulus (551 assertions), Pint dan Vite build lulus, serta uji browser dengan database SQLite
+> sementara. Status bonus `Implemented`, bukan `Verified`. Keputusan di ADR-033.
 
 ## 1. Legenda Status
 
@@ -127,12 +132,12 @@ Pemetaan dokumentasi UAS:
 
 | ID | Fitur | Bonus | Rencana | Verifikasi | Status |
 |---|---|---|---|---|---|
-| UAS-BON-01 | REST API sederhana | +3 | Endpoint read-only kendaraan/rental di Phase 5 | Feature test API | Planned |
-| UAS-BON-02 | Export PDF/Excel | +2 | Export PDF invoice/laporan di Phase 5 | Manual buka PDF | Planned |
-| UAS-BON-03 | Real-time notification | +3 | Tidak direncanakan | — | Not Pursued |
+| UAS-BON-01 | REST API sederhana | +3 | `routes/api.php`: `GET /api/vehicles`, `/api/vehicles/{id}` (publik); `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic Admin/Staff) | `ApiTest` + uji manual curl | Implemented |
+| UAS-BON-02 | Export PDF/Excel | +2 | Invoice rental PDF: `InvoiceService`, `RentalController@invoice`, `views/rentals/invoice` (Dompdf) | `RentalInvoiceTest` + uji manual PDF | Implemented |
+| UAS-BON-03 | Real-time notification | +3 | Notifikasi booking baru (polling 5 detik): `BookingNotificationController`, lonceng + toast di `layouts/app` | `BookingNotificationTest` + uji manual browser | Implemented |
 | UAS-BON-04 | Docker deployment | +3 | Tidak digunakan (keputusan pemilik proyek) | — | Not Pursued |
 | UAS-BON-05 | GitHub commit aktif & rapi | +2 | Conventional Commits, branch per fase, PR | Riwayat Git | In Progress |
-| UAS-BON-06 | Total bonus maksimal 10 | 10 | Maksimal realistis 7 poin tanpa Docker/real-time | Rekap bonus | Planned |
+| UAS-BON-06 | Total bonus maksimal 10 | 10 | Target 10 poin: REST API 3 + PDF 2 + real-time 3 + commit 2 (Docker tidak dipakai) | Rekap bonus | Planned |
 
 ## 8. Pencegahan Pengurangan Nilai
 
@@ -163,10 +168,10 @@ Pemetaan dokumentasi UAS:
 | Deliverables | 5 | 1 | 1 | 3 | 0 | 0 | 0 | 0 |
 | Intermediate | 7 | 0 | 0 | 1 | 0 | 6 | 0 | 0 |
 | Penilaian | 6 | 0 | 1 | 2 | 3 | 0 | 0 | 0 |
-| Bonus | 6 | 0 | 0 | 3 | 1 | 0 | 0 | 2 |
+| Bonus | 6 | 0 | 0 | 1 | 1 | 3 | 0 | 1 |
 | Pengurangan nilai | 6 | 0 | 1 | 5 | 0 | 0 | 0 | 0 |
 | Penilaian individu | 4 | 0 | 0 | 2 | 2 | 0 | 0 | 0 |
-| **Total** | **66** | **4** | **3** | **16** | **7** | **34** | **0** | **2** |
+| **Total** | **66** | **4** | **3** | **14** | **7** | **37** | **0** | **1** |
 
 Catatan: beberapa baris dokumentasi berstatus `Documented / Planned` karena dokumen sudah ada,
 tetapi laporan akhir dan screenshot baru dibuat pada Phase 5. UAS-ASM-06 dan UAS-IND-01 menjadi
