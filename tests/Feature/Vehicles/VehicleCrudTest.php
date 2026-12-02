@@ -188,6 +188,16 @@ class VehicleCrudTest extends TestCase
             ->assertSessionHasErrors('image');
     }
 
+    public function test_photo_rejected_by_php_upload_limit_shows_indonesian_message(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $file = new UploadedFile(tempnam(sys_get_temp_dir(), 'foto'), 'foto.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+
+        $this->actingAs($staff)
+            ->post(route('vehicles.store'), $this->validCarPayload(['image' => $file]))
+            ->assertSessionHasErrors(['image' => 'Foto gagal diunggah. Ukuran foto maksimal 2 MB.']);
+    }
+
     public function test_vehicle_update_replaces_image_and_deletes_old_file(): void
     {
         Storage::fake('public');

@@ -7,7 +7,7 @@
     $selectedTransmission = old('transmission', $vehicle?->transmission ?? '');
 @endphp
 
-<x-card title="Data Kendaraan" subtitle="Isi detail kendaraan dan tarif sewa harian.">
+<x-card title="Data Kendaraan">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
         <x-input
             name="plate_number"
@@ -212,11 +212,22 @@
 
             const imageInput = document.querySelector('[data-vehicle-image-input]');
             const imagePreview = document.querySelector('[data-vehicle-image-preview]');
+            const initialPreview = imagePreview?.getAttribute('src') ?? '';
 
             imageInput?.addEventListener('change', () => {
                 const file = imageInput.files?.[0];
 
                 if (!file || !imagePreview) {
+                    return;
+                }
+
+                // Batas sama dengan aturan max:2048 di Form Request; PHP menolak berkas lebih besar sebelum divalidasi.
+                if (file.size > 2 * 1024 * 1024) {
+                    imageInput.value = '';
+                    imagePreview.src = initialPreview;
+                    imagePreview.classList.toggle('hidden', initialPreview === '');
+                    Swal.fire({ icon: 'error', title: 'Foto terlalu besar', text: 'Ukuran foto maksimal 2 MB. Pilih foto yang lebih kecil.' });
+
                     return;
                 }
 

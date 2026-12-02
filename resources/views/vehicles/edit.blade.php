@@ -9,7 +9,6 @@
                 ← Kembali ke Detail Kendaraan
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Edit Kendaraan</h1>
-            <p class="text-sm text-slate-500">Perbarui data {{ $vehicle->brand }} {{ $vehicle->model }} ({{ $vehicle->plate_number }}).</p>
         </div>
 
         <form method="POST" action="{{ route('vehicles.update', $vehicle) }}" enctype="multipart/form-data" class="space-y-6">

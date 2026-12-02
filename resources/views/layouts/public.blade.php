@@ -92,17 +92,7 @@
     </header>
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        @if (session('success'))
-            <x-alert type="success" :message="session('success')" class="mb-5" />
-        @endif
-
-        @if (session('error'))
-            <x-alert type="error" :message="session('error')" class="mb-5" />
-        @endif
-
-        @if ($errors->any())
-            <x-alert type="error" message="Periksa kembali data yang Anda masukkan." class="mb-5" />
-        @endif
+        <x-flash :validation="true" />
 
         @yield('content')
     </main>

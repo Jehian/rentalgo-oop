@@ -9,7 +9,6 @@
                 ← Kembali ke Detail Rental
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Edit Rental {{ $rental->rental_code }}</h1>
-            <p class="text-sm text-slate-500">Perbarui tanggal sewa atau catatan selama transaksi masih berstatus aktif.</p>
         </div>
 
         <form
@@ -27,7 +26,7 @@
             @method('PUT')
 
             <div class="space-y-6 lg:col-span-2">
-                <x-card title="Informasi Terkunci" subtitle="Pelanggan, kendaraan, dan snapshot tarif harian tidak diubah pada edit rental.">
+                <x-card title="Informasi Terkunci">
                     <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                         <div>
                             <dt class="text-xs text-slate-500">Pelanggan</dt>
@@ -50,7 +49,7 @@
                     </dl>
                 </x-card>
 
-                <x-card title="Ubah Jadwal & Catatan" subtitle="Total biaya akan dihitung ulang secara otomatis.">
+                <x-card title="Ubah Jadwal & Catatan">
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <x-input
                             name="start_date"
@@ -92,7 +91,7 @@
             </div>
 
             <div>
-                <x-card title="Estimasi Biaya Baru" subtitle="Menggunakan snapshot tarif harian">
+                <x-card title="Estimasi Biaya Baru">
                     <dl class="space-y-3 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-slate-600">Tarif Snapshot</dt>

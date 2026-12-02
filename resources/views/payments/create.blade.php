@@ -14,13 +14,12 @@
                 ← Kembali ke Pembayaran
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Catat Pembayaran</h1>
-            <p class="text-sm text-slate-500">Tambahkan pembayaran untuk rental aktif atau selesai. Nominal tidak boleh melebihi sisa tagihan.</p>
         </div>
 
         <form method="POST" action="{{ route('payments.store') }}" data-payment-form class="space-y-6">
             @csrf
 
-            <x-card title="Detail Pembayaran" subtitle="Pilih transaksi rental dan masukkan nominal pembayaran.">
+            <x-card title="Detail Pembayaran">
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div class="space-y-1.5 md:col-span-2">
                         <label for="rental_id" class="block text-sm font-medium text-slate-700">Transaksi Rental</label>

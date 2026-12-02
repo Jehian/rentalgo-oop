@@ -9,7 +9,6 @@
                 ← Kembali ke Detail Pembayaran
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Edit Pembayaran {{ $payment->payment_code }}</h1>
-            <p class="text-sm text-slate-500">Hanya pembayaran berstatus menunggu yang dapat diubah.</p>
         </div>
 
         <form method="POST" action="{{ route('payments.update', $payment) }}" class="space-y-6">

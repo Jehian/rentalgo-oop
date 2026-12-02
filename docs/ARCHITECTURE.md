@@ -55,7 +55,8 @@ app/
 │   ├── VehicleStatus.php                # Phase 1
 │   ├── RentalStatus.php                 # Phase 1
 │   ├── PaymentMethod.php                # Phase 1
-│   └── PaymentStatus.php                # Phase 1
+│   ├── PaymentStatus.php                # Phase 1
+│   └── PaymentPlan.php                  # Phase 5 (bayar lunas / DP)
 ├── Exceptions/
 │   ├── VehicleNotAvailableException.php # Phase 1
 │   └── UnsupportedVehicleTypeException.php # Phase 1
@@ -423,12 +424,12 @@ Perbedaan hak akses:
 
 ## 8. Arsitektur UI
 
-- Layout utama: `resources/views/layouts/app.blade.php` (sidebar/navbar responsif).
-- Komponen reusable: `x-alert`, `x-button`, `x-card`, `x-input`, `x-modal`, `x-pagination`, `x-status-badge`.
+- Layout utama: `resources/views/layouts/app.blade.php` (sidebar/navbar responsif). Di desktop sidebar dapat di-collapse ke kiri (pilihan disimpan di `localStorage`); di mobile berupa drawer.
+- Komponen reusable: `x-alert`, `x-button`, `x-card`, `x-flash`, `x-input`, `x-modal`, `x-pagination`, `x-status-badge`.
 - Tailwind CSS 4 melalui Vite.
-- Chart.js ditambahkan pada Phase 2 untuk grafik dashboard.
+- Chart.js ditambahkan pada Phase 2 untuk grafik dashboard; SweetAlert2 pada Phase 5 untuk dialog dan toast (ADR-035).
 - Semua label UI berbahasa Indonesia.
-- Validasi ditampilkan di dekat field terkait; error global memakai alert.
+- Validasi ditampilkan di dekat field terkait; pesan sukses, error, dan ringkasan validasi ditampilkan lewat SweetAlert2 (data dari `x-flash`).
 - Tabel data memakai komponen pagination dan empty state yang konsisten.
 
 ## 9. Keamanan

@@ -61,8 +61,10 @@ diminta untuk review. Catatan review di repo belum ada.
 | CRUD pelanggan | Implemented & merged (Phase 3) |
 | CRUD kendaraan | Implemented & merged (Phase 3) |
 | Rental dan pembayaran | Implemented + merged (Phase 4) |
-| Bonus UAS | REST API, invoice PDF, dan notifikasi booking (polling) Implemented di `phase/05-integration` (belum di-merge); Docker tidak dipakai |
-| Test | 109 passed (551 assertions) di `phase/05-integration`; 96 passed di `main` |
+| Bonus UAS | REST API, invoice PDF, dan notifikasi booking (polling, dropdown riwayat + toast) Implemented di `phase/05-integration` (belum di-merge); Docker tidak dipakai |
+| Skema pembayaran booking | Bayar lunas atau DP + pelunasan di tempat, dikonfirmasi Admin/Staff (ADR-034); Implemented lokal di `phase/05-integration`, belum di-commit |
+| Antarmuka dashboard | Pesan sukses/error/validasi memakai SweetAlert2 (ADR-035), sidebar dapat di-collapse ke kiri, teks penjelas berlebih dihapus; Implemented lokal di `phase/05-integration`, belum di-commit |
+| Test | 122 passed (612 assertions) di `phase/05-integration`; 96 passed di `main` |
 | SQL dump | 0% (Phase 5) |
 | Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia |
 | Laporan akhir | 0% (Phase 5) |
@@ -196,7 +198,7 @@ Tidak ada pekerjaan implementasi lain yang berjalan.
 | Fitur tambahan | ≥ 2 | 6 | Tercapai: chart, search, pagination, sorting, filter, upload gambar |
 | LOC | ≥ 1000 | Target ≥ 1000 | Belum dihitung final |
 | Entitas CRUD | ≥ 3 | Pelanggan, kendaraan, pembayaran (+ lifecycle rental) | 3 dari 3 selesai |
-| Test suite | Wajib berjalan | Unit + feature | 109 passed (551 assertions) di `phase/05-integration` |
+| Test suite | Wajib berjalan | Unit + feature | 122 passed (612 assertions) di `phase/05-integration` |
 
 ## 8. Pertanyaan Terbuka / Blockers
 
@@ -224,6 +226,7 @@ Tidak ada blocker teknis untuk review Phase 4.
   Ini masalah environment lokal, bukan bug proyek.
 - Ekstensi `intl` belum aktif; aplikasi memakai `number_format`, bukan `Number::format`.
 - Chart.js 4.6.2 terpasang melalui npm; `npm run build` menghasilkan aset di `public/build`.
+- SweetAlert2 11 terpasang melalui npm (ADR-035); setelah menarik perubahan ini jalankan `npm install` lalu restart `npm run dev`.
 - Screenshot Phase 4 diambil dengan Chrome headless pada aplikasi lokal dan data seeder MySQL.
 - Docker tidak digunakan.
 

@@ -41,7 +41,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <x-card title="Foto Kendaraan" subtitle="Dokumentasi visual armada.">
+            <x-card title="Foto Kendaraan">
                 @if ($vehicle->image_path)
                     <img src="{{ asset('storage/'.$vehicle->image_path) }}" alt="{{ $vehicle->brand }} {{ $vehicle->model }}" class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-slate-200">
                 @else
@@ -53,7 +53,7 @@
                 @endif
             </x-card>
 
-            <x-card title="Informasi Kendaraan" subtitle="Spesifikasi dan data operasional." class="lg:col-span-2">
+            <x-card title="Informasi Kendaraan" class="lg:col-span-2">
                 <dl class="grid grid-cols-1 gap-5 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-xs text-slate-500">Nomor Polisi</dt>
@@ -96,7 +96,7 @@
             </x-card>
         </div>
 
-        <x-card title="Riwayat Rental" subtitle="Transaksi rental yang menggunakan kendaraan ini." :padding="false">
+        <x-card title="Riwayat Rental" :padding="false">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -129,7 +129,6 @@
                             <tr>
                                 <td colspan="5" class="px-5 py-12 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada riwayat rental.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Transaksi kendaraan ini akan tampil di sini.</p>
                                 </td>
                             </tr>
                         @endforelse

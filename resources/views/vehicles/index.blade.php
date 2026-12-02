@@ -7,7 +7,6 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Kendaraan</h1>
-                <p class="text-sm text-slate-500">Kelola armada, tarif, status, dan foto kendaraan.</p>
             </div>
 
             <x-button :href="route('vehicles.create')">+ Tambah Kendaraan</x-button>
@@ -145,7 +144,6 @@
                             <tr>
                                 <td colspan="7" class="px-5 py-12 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada kendaraan.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Tambahkan kendaraan pertama untuk mulai menyusun armada.</p>
                                 </td>
                             </tr>
                         @endforelse

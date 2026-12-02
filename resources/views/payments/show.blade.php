@@ -43,7 +43,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <x-card title="Informasi Pembayaran" subtitle="Rincian transaksi pembayaran." class="lg:col-span-2">
+            <x-card title="Informasi Pembayaran" class="lg:col-span-2">
                 <dl class="grid grid-cols-1 gap-5 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-xs text-slate-500">Kode Pembayaran</dt>
@@ -78,7 +78,7 @@
                 </dl>
             </x-card>
 
-            <x-card title="Ringkasan Rental Terkait" subtitle="Tagihan dan status rental.">
+            <x-card title="Ringkasan Rental Terkait">
                 @if ($rental)
                     <dl class="space-y-3 text-sm">
                         <div class="flex justify-between">

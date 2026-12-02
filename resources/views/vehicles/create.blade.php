@@ -9,7 +9,6 @@
                 ← Kembali ke Kendaraan
             </a>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Tambah Kendaraan</h1>
-            <p class="text-sm text-slate-500">Daftarkan kendaraan baru beserta tarif sewa dan foto.</p>
         </div>
 
         <form method="POST" action="{{ route('vehicles.store') }}" enctype="multipart/form-data" class="space-y-6">

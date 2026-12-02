@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <x-card title="Informasi Pelanggan" subtitle="Data identitas dan kontak.">
+        <x-card title="Informasi Pelanggan">
             <dl class="grid grid-cols-1 gap-5 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="text-xs text-slate-500">Email</dt>
@@ -62,7 +62,7 @@
             </dl>
         </x-card>
 
-        <x-card title="Riwayat Rental" subtitle="Transaksi rental pelanggan ini." :padding="false">
+        <x-card title="Riwayat Rental" :padding="false">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -100,7 +100,6 @@
                             <tr>
                                 <td colspan="5" class="px-5 py-12 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada riwayat rental.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Transaksi pelanggan ini akan tampil di sini.</p>
                                 </td>
                             </tr>
                         @endforelse

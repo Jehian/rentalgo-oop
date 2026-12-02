@@ -7,7 +7,6 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Transaksi Rental</h1>
-                <p class="text-sm text-slate-500">Kelola penyewaan kendaraan, perpanjangan, pengembalian, dan pembatalan.</p>
             </div>
 
             <x-button :href="route('rentals.create')">+ Buat Rental</x-button>
@@ -150,7 +149,6 @@
                             <tr>
                                 <td colspan="7" class="px-5 py-12 text-center">
                                     <p class="text-sm font-medium text-slate-600">Belum ada transaksi rental.</p>
-                                    <p class="mt-1 text-xs text-slate-400">Buat transaksi rental pertama untuk menyewakan kendaraan.</p>
                                 </td>
                             </tr>
                         @endforelse
