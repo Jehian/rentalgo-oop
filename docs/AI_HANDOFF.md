@@ -222,7 +222,7 @@ screenshot Phase 4 selesai. PR #4 sudah di-merge ke `main`.
 - E2E test, verifikasi MySQL, SQL dump, screenshot.
 - Laporan akhir 8 bagian, slide, rehearsal.
 - Verifikasi traceability, LOC, class, tabel, fitur tambahan.
-- Bonus REST API dan PDF direncanakan setelah fitur wajib stabil.
+- Bonus REST API, invoice PDF, dan notifikasi booking (polling) sudah diimplementasikan di cabang `phase/05-integration` (ADR-033).
 - Perbarui contribution log.
 
 ## 5. Environment dan Perintah

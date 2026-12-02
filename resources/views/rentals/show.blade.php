@@ -20,6 +20,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <x-button :href="route('rentals.invoice', $rental)" variant="secondary">Unduh Invoice (PDF)</x-button>
+
                 @if ($rental->status !== \App\Enums\RentalStatus::Cancelled && $remainingBill > 0)
                     <x-button :href="route('payments.create', ['rental_id' => $rental->id])" variant="primary">+ Catat Pembayaran</x-button>
                 @endif

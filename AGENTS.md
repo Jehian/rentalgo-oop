@@ -266,7 +266,7 @@ Definition of Done lengkap ada di `docs/PHASE_PLAN.md` §8. Minimal: `php artisa
 - Payment gateway.
 - Email/SMS nyata.
 - Multi-cabang/multi-tenant.
-- GPS/real-time notification.
+- GPS tracking.
 - Aplikasi mobile.
 - Akuntansi formal.
 - Docker.

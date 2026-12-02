@@ -12,10 +12,12 @@ use App\Http\Requests\UpdateRentalRequest;
 use App\Models\Customer;
 use App\Models\Rental;
 use App\Models\Vehicle;
+use App\Services\InvoiceService;
 use App\Services\RentalService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use Throwable;
@@ -164,6 +166,14 @@ class RentalController extends Controller
             'paidAmount' => $paidAmount,
             'remainingBill' => max(0.0, round($totalBill - $paidAmount, 2)),
             'lateFeeRate' => (float) config('rental.late_fee_rate_per_day', 0.50),
+        ]);
+    }
+
+    public function invoice(Rental $rental, InvoiceService $invoiceService): Response
+    {
+        return response($invoiceService->render($rental), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="invoice-'.$rental->rental_code.'.pdf"',
         ]);
     }
 

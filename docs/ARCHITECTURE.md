@@ -32,7 +32,7 @@ flowchart TB
 | Layer | Isi | Tanggung Jawab |
 |---|---|---|
 | Presentation | Routes, middleware, controllers, Form Requests, Blade | Menerima request, validasi, menampilkan response |
-| Application | `RentalService`, `PaymentService`, `DashboardService`, `VehicleImageService` | Mengorkestrasi use case dan transaction |
+| Application | `RentalService`, `PaymentService`, `DashboardService`, `VehicleImageService`, `InvoiceService` | Mengorkestrasi use case dan transaction |
 | Domain | `Rentable`, abstract `Vehicle`, `Car`, `Motorcycle`, enum, exception, factory | Aturan dan perilaku kendaraan |
 | Persistence | Eloquent models, migrations, factories, seeders | Pemetaan database dan relasi |
 | Cross-cutting | `config/rental.php`, provider, middleware role | Konfigurasi dan kebijakan lintas layer |
@@ -70,7 +70,9 @@ app/
 │   │   ├── CustomerController.php       # Phase 3
 │   │   ├── VehicleController.php        # Phase 3
 │   │   ├── RentalController.php         # Phase 4
-│   │   └── PaymentController.php        # Phase 4
+│   │   ├── PaymentController.php        # Phase 4
+│   │   ├── BookingNotificationController.php # Phase 5 (bonus: notifikasi booking)
+│   │   └── Api/                         # Phase 5 (bonus: VehicleApiController, RentalApiController)
 │   ├── Middleware/
 │   │   └── EnsureUserIsAdmin.php        # Phase 2
 │   └── Requests/
@@ -98,7 +100,8 @@ app/
 │   ├── RentalService.php                # Phase 1 (dipakai Phase 4)
 │   ├── PaymentService.php               # Phase 4
 │   ├── DashboardService.php             # Phase 2
-│   └── VehicleImageService.php          # Phase 3
+│   ├── VehicleImageService.php          # Phase 3
+│   └── InvoiceService.php               # Phase 5 (bonus: invoice PDF)
 └── Support/
     └── DocumentCodeGenerator.php        # Phase 1
 
@@ -116,7 +119,8 @@ routes/
 ├── customer.php                         # Phase 2 (portal pelanggan & katalog publik)
 ├── dashboard.php                        # Phase 2
 ├── master.php                           # Phase 3
-└── rental.php                           # Phase 4
+├── rental.php                           # Phase 4 (+ invoice PDF dan notifikasi, Phase 5)
+└── api.php                              # Phase 5 (bonus REST API)
 
 resources/views/
 ├── layouts/app.blade.php                # Phase 2 (Admin/Staff)
@@ -211,6 +215,7 @@ use App\Domain\Vehicles\Vehicle;
 | `App\Services\PaymentService` | Application | Mencatat/mengubah pembayaran pending, mark paid/failed, hapus pending, validasi sisa tagihan | — | `record()`, `updatePending()`, `markPaid()`, `markFailed()`, `deletePending()`, `remainingBill()` | `Payment`, `Rental` | Service layer, transaction, exception |
 | `App\Services\DashboardService` | Application | Menghitung statistik dan data grafik | — | `summary()`, `monthlyRevenue()`, `vehicleStatusComposition()`, `latestRentals()` | `Rental`, `Payment`, `VehicleModel` | Service layer, reusable |
 | `App\Services\VehicleImageService` | Application | Menyimpan/menghapus gambar kendaraan | disk, folder | `store()`, `delete()` | `VehicleModel`, Storage | Encapsulation |
+| `App\Services\InvoiceService` | Application | Membuat invoice rental sebagai PDF (Dompdf) | — | `render()` | `Rental`, view `rentals.invoice` | Service layer |
 | `App\Support\DocumentCodeGenerator` | Support | Membuat kode rental/pembayaran unik | prefix | static `rentalCode()`, static `paymentCode()` | `Rental`, `Payment` | Static method |
 | `VehicleNotAvailableException` | Exception | Menandai kendaraan tidak tersedia | — | static `forVehicle()` | Dilempar `RentalService` | Exception |
 | `UnsupportedVehicleTypeException` | Exception | Menandai tipe kendaraan tidak dikenal | — | static `forType()` | Dilempar `VehicleFactory` | Exception |
@@ -462,8 +467,8 @@ Hal-hal berikut sengaja **tidak** digunakan agar proyek tetap dapat dipahami dan
 - SPA/React/Vue; UI memakai Blade + Tailwind.
 - Laravel Breeze/Jetstream; auth dibuat sederhana agar konsep session terlihat.
 - Docker (keputusan pemilik proyek).
-- API layer kecuali bonus REST API sederhana di Phase 5.
-- Notifikasi real-time dan payment gateway.
+- API layer kecuali bonus REST API sederhana (read-only) di Phase 5.
+- Payment gateway. Notifikasi booking memakai polling sederhana, bukan WebSocket.
 
 ## 12. Pemetaan OOP ke Requirement UAS
 

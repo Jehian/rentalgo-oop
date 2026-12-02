@@ -27,7 +27,7 @@ manusia ditandai `Proposed`; keputusan yang sudah menjadi baseline proyek ditand
 | ADR-018 | Dokumentasi/UI Indonesia; kode Inggris | Accepted |
 | ADR-019 | PHPUnit, bukan Pest | Accepted |
 | ADR-020 | Conventional Commits dan merge commit | Accepted |
-| ADR-021 | Bonus REST API/PDF/commit direncanakan | Accepted (rencana) |
+| ADR-021 | Bonus REST API/PDF/commit direncanakan | Accepted (diperluas oleh ADR-033) |
 | ADR-022 | Gambar kendaraan di public disk | Accepted |
 | ADR-023 | Chart.js ditambahkan pada Phase 2 | Accepted (diimplementasikan) |
 | ADR-024 | Kolom role memakai migration terpisah | Accepted |
@@ -39,6 +39,7 @@ manusia ditandai `Proposed`; keputusan yang sudah menjadi baseline proyek ditand
 | ADR-030 | Kolaborasi lintas fase dan kontribusi berbasis email commit Git | Accepted |
 | ADR-031 | Aturan transaksi rental, pembayaran 1:N, dan validasi overlap | Accepted (diimplementasikan Phase 4) |
 | ADR-032 | Aturan kolaborasi lebih fleksibel (tanpa aturan review; docs kecil ke main; fase paralel) | Proposed |
+| ADR-033 | Implementasi bonus: REST API, invoice PDF, notifikasi booking (polling) | Accepted (keputusan pemilik proyek) |
 
 ---
 
@@ -341,7 +342,7 @@ proyek menyetujui REST API dan export PDF dikerjakan.
 **Konsekuensi:** Bonus direncanakan, tetapi prioritas tetap fitur wajib dan presentasi. Jika waktu
 tidak cukup, status dikembalikan menjadi `Optional` dengan catatan jujur.
 
-**Status:** Accepted (rencana).
+**Status:** Accepted (rencana; diperluas dan diimplementasikan melalui ADR-033).
 
 ## ADR-022 — Penyimpanan Gambar Kendaraan
 
@@ -583,3 +584,18 @@ manual melalui `migrate:fresh --seed` dan smoke test browser.
 **Konsekuensi:** Tim bergerak lebih cepat. Konfirmasi pemeriksaan tim dilakukan lewat WhatsApp dan tidak tercatat di repositori. Kualitas bergantung pada disiplin tim karena tidak ada pemeriksaan wajib. Jika branch protection diaktifkan di GitHub, aturannya harus mengizinkan pull request tanpa approval wajib.
 
 **Status:** Proposed, menunggu persetujuan tim.
+
+## ADR-033 — Implementasi Bonus: REST API, Invoice PDF, dan Notifikasi Booking
+
+**Konteks:** Pemilik proyek memutuskan mengerjakan bonus UAS REST API (+3), Export PDF/Excel (+2), dan Real-time notification (+3); Docker tidak dipakai. ADR-021 dan PRD sebelumnya hanya merencanakan REST API dan PDF, dan menyatakan real-time notification tidak dikerjakan.
+
+**Keputusan:**
+- **REST API read-only** (`routes/api.php`, dimuat dari `bootstrap/app.php`, stateless). `GET /api/vehicles` dan `GET /api/vehicles/{id}` publik; `GET /api/rentals` dan `GET /api/rentals/{id}` memakai HTTP Basic dengan akun Admin/Staff. Semua endpoint dibatasi 60 permintaan per menit. NIK, SIM, telepon, dan alamat pelanggan tidak ikut dikirim.
+- **Export PDF** hanya satu fitur: invoice rental (`InvoiceService`, `RentalController@invoice`) memakai paket baru `dompdf/dompdf` ^3.1 (sesuai PRD §10). Excel tidak dibuat karena bonus "Export PDF/Excel" bernilai +2 satu kali.
+- **Notifikasi booking baru** untuk Admin/Staff memakai polling tiap 5 detik ke `GET /notifications/bookings` (booking mandiri pelanggan = `rentals.user_id` NULL). Tampilan: lonceng dan toast di layout operator. Status "sudah dibaca" disimpan di `localStorage` browser, tanpa tabel baru.
+
+**Alternatif:** WebSocket (Laravel Reverb/Pusher + Echo): menambah paket dan proses terpisah. Server-Sent Events: `php artisan serve` di Windows hanya satu proses sehingga koneksi yang terbuka memblokir seluruh aplikasi. Notifikasi database Laravel: butuh migration baru.
+
+**Konsekuensi:** "Real-time" berarti near real-time (maksimal sekitar 5 detik). Status baca tidak dibagi antar perangkat atau operator. HTTP Basic hanya aman lewat HTTPS; demo lokal memakai HTTP. Ada satu dependency Composer baru (`dompdf/dompdf`).
+
+**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Implementasi ada di cabang `phase/05-integration` dan belum di-merge.

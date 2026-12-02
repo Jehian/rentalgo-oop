@@ -30,9 +30,14 @@ Sudah tersedia (Phase 2–4):
 - CRUD pembayaran: catat pembayaran (`pending`/`paid`) dengan validasi sisa tagihan, daftar dengan pencarian/filter status-metode/sorting/pagination, edit/hapus selama `pending`, detail, serta aksi tandai lunas/gagal via `PaymentService`.
 - Komponen Blade reusable dan halaman error 403 berbahasa Indonesia.
 
+Bonus (Phase 5, cabang `phase/05-integration`):
+
+- REST API read-only: `GET /api/vehicles`, `/api/vehicles/{id}` (publik) dan `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic dengan akun Admin/Staff). Contoh: `curl http://127.0.0.1:8000/api/vehicles`.
+- Export invoice rental ke PDF: tombol "Unduh Invoice (PDF)" di halaman detail rental.
+- Notifikasi booking baru dari pelanggan di dashboard Admin/Staff (lonceng + toast, polling tiap 5 detik).
+
 Direncanakan (Phase 5):
 
-- Bonus yang direncanakan: REST API read-only kendaraan/rental dan export PDF invoice/laporan.
 - Integrasi E2E MySQL, SQL dump, screenshot final, dan laporan akhir.
 
 Fitur tambahan yang sudah tersedia: search, pagination, sorting, filter, upload gambar, dan dashboard
@@ -58,6 +63,7 @@ chart (UAS mewajibkan minimal dua).
 | Database utama | MySQL 8+/9.x (MariaDB kompatibel) |
 | Database test | SQLite in-memory |
 | Frontend | Blade, Tailwind CSS 4, Vite 8, Chart.js 4 |
+| PDF | Dompdf 3 (`dompdf/dompdf`) |
 | Testing | PHPUnit 12 |
 | Code style | Laravel Pint |
 | Version control | Git + GitHub |

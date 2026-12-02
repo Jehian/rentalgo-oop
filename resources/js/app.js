@@ -264,6 +264,99 @@ if (paymentForm) {
     syncPaidAtVisibility();
 }
 
+// Notifikasi booking baru dari pelanggan: polling tiap 5 detik (near real-time, tanpa WebSocket).
+const bookingBell = document.querySelector('[data-booking-notify]');
+
+if (bookingBell) {
+    const storageKey = 'rentalgo.lastSeenBookingId';
+    const badge = bookingBell.querySelector('[data-booking-badge]');
+    const shownIds = new Set();
+    let latestId = 0;
+
+    const toasts = document.createElement('div');
+    toasts.className = 'fixed right-4 top-20 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2';
+    toasts.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toasts);
+
+    const setBadge = (count) => {
+        if (!badge) {
+            return;
+        }
+
+        badge.textContent = count > 9 ? '9+' : String(count);
+        badge.classList.toggle('hidden', count === 0);
+    };
+
+    const showToast = (item) => {
+        const toast = document.createElement('a');
+        toast.href = item.url;
+        toast.className = 'block rounded-xl border border-indigo-100 bg-white p-4 text-sm shadow-lg ring-1 ring-black/5 transition hover:bg-slate-50';
+
+        const title = document.createElement('p');
+        title.className = 'font-semibold text-slate-900';
+        title.textContent = `Booking baru ${item.code}`;
+
+        const detail = document.createElement('p');
+        detail.className = 'mt-0.5 text-slate-600';
+        detail.textContent = `${item.customer ?? 'Pelanggan'} · ${item.vehicle}`;
+
+        toast.append(title, detail);
+        toasts.appendChild(toast);
+        setTimeout(() => toast.remove(), 8000);
+    };
+
+    const pollBookings = async () => {
+        if (document.hidden) {
+            return;
+        }
+
+        const lastSeen = localStorage.getItem(storageKey);
+        const query = lastSeen === null ? '' : `?after=${encodeURIComponent(lastSeen)}`;
+
+        try {
+            const response = await fetch(`${bookingBell.dataset.bookingUrl}${query}`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            latestId = data.latest_id;
+
+            // Pertama kali, atau database di-reset: jadikan kondisi sekarang sebagai titik awal.
+            if (lastSeen === null || latestId < Number(lastSeen)) {
+                localStorage.setItem(storageKey, String(latestId));
+                setBadge(0);
+                return;
+            }
+
+            setBadge(data.count);
+
+            [...data.items].reverse().forEach((item) => {
+                if (!shownIds.has(item.id)) {
+                    shownIds.add(item.id);
+                    showToast(item);
+                }
+            });
+        } catch {
+            // Jaringan terputus: coba lagi pada polling berikutnya.
+        }
+    };
+
+    // Membuka daftar rental dianggap sudah membaca semua booking.
+    bookingBell.addEventListener('click', () => {
+        localStorage.setItem(storageKey, String(latestId));
+        setBadge(0);
+    });
+
+    document.addEventListener('visibilitychange', pollBookings);
+    setInterval(pollBookings, 5000);
+    pollBookings();
+}
+
 const chartDataElement = document.getElementById('dashboard-chart-data');
 
 if (chartDataElement) {
