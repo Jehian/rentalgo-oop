@@ -15,14 +15,10 @@
     <div class="min-h-full">
         <div data-sidebar-overlay class="fixed inset-0 z-30 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden"></div>
 
-        <aside id="sidebar" data-sidebar class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-slate-900 text-slate-300 transition-transform duration-200 ease-in-out lg:translate-x-0">
-            <div class="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500 text-white shadow-lg shadow-indigo-500/30">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-                    </svg>
-                </span>
-                <p class="min-w-0 truncate text-base font-bold tracking-tight text-white">RentalGo</p>
+        {{-- Di desktop, sidebar yang diciutkan menjadi rel ikon (lihat app.css); elemen bertanda data-sidebar-label disembunyikan saat itu. --}}
+        <aside id="sidebar" data-sidebar class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-hidden whitespace-nowrap bg-slate-900 text-slate-300 transition-[transform,width] duration-200 ease-in-out lg:translate-x-0">
+            <div class="flex h-16 items-center border-b border-slate-800 px-7">
+                <p data-sidebar-label class="min-w-0 truncate text-base font-bold tracking-tight text-white">RentalGo</p>
             </div>
 
             @php
@@ -73,27 +69,28 @@
 
             <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-6" aria-label="Navigasi utama">
                 @foreach ($navigation as $section => $items)
-                    <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 first:pt-0">{{ $section }}</p>
+                    <p data-sidebar-label class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 first:pt-0">{{ $section }}</p>
 
                     @foreach ($items as $item)
                         @if ($item['enabled'])
                             <a
                                 href="{{ route($item['route']) }}"
+                                title="{{ $item['label'] }}"
                                 @if ($item['active']) aria-current="page" @endif
                                 class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ $item['active'] ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}"
                             >
                                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
                                 </svg>
-                                <span class="flex-1">{{ $item['label'] }}</span>
+                                <span data-sidebar-label class="flex-1">{{ $item['label'] }}</span>
                             </a>
                         @else
                             <span class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-500" title="Tersedia pada fase berikutnya">
                                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
                                 </svg>
-                                <span class="flex-1">{{ $item['label'] }}</span>
-                                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Segera</span>
+                                <span data-sidebar-label class="flex-1">{{ $item['label'] }}</span>
+                                <span data-sidebar-label class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Segera</span>
                             </span>
                         @endif
                     @endforeach
@@ -101,11 +98,11 @@
             </nav>
 
             <div class="border-t border-slate-800 p-4">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-sm font-semibold text-indigo-300">
+                <div data-sidebar-user class="flex items-center gap-3">
+                    <span title="{{ auth()->user()->name }} ({{ auth()->user()->role->label() }})" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-sm font-semibold text-indigo-300">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </span>
-                    <div class="min-w-0 flex-1">
+                    <div data-sidebar-label class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium text-white">{{ auth()->user()->name }}</p>
                         <p class="truncate text-xs text-slate-400">{{ auth()->user()->role->label() }}</p>
                     </div>
@@ -113,11 +110,11 @@
 
                 <form method="POST" action="{{ route('logout') }}" class="mt-3">
                     @csrf
-                    <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white">
+                    <button type="submit" title="Keluar" class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
                         </svg>
-                        Keluar
+                        <span data-sidebar-label>Keluar</span>
                     </button>
                 </form>
             </div>
@@ -126,7 +123,7 @@
         <div data-sidebar-content class="transition-[padding-left] duration-200 ease-in-out lg:pl-72">
             <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
                 <div class="flex h-16 items-center gap-4 px-4 sm:px-6 lg:px-8">
-                    <button type="button" data-sidebar-toggle class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tampilkan atau sembunyikan menu navigasi" aria-expanded="false" aria-controls="sidebar">
+                    <button type="button" data-sidebar-toggle class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Perluas atau ciutkan menu navigasi" aria-expanded="false" aria-controls="sidebar">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
