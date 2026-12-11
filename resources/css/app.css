@@ -8,15 +8,47 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Hanya untuk halaman pelanggan (layout public dan guest); dashboard staf tetap memakai font-sans. */
+    --font-public: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Slideshow hero beranda: 4 slide x 6 detik. Tiap slide memakai delay 6 detik lebih lambat (lihat portal/home.blade.php). */
+    --animate-hero-fade: hero-fade 24s linear infinite;
+
+    @keyframes hero-fade {
+        0%,
+        22% {
+            opacity: 1;
+        }
+
+        28%,
+        94% {
+            opacity: 0;
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
 }
 
-/* Sidebar yang di-collapse di desktop. Di luar @layer agar menang atas utilitas Tailwind (lg:translate-x-0, lg:pl-72). */
+/* Sidebar yang diciutkan di desktop menjadi rel ikon: hanya ikon menu yang terlihat, teksnya (data-sidebar-label) disembunyikan.
+   Lebar 4.75rem = padding nav 1rem x2 + tombol ikon 2.75rem, sehingga ikon tidak bergeser saat sidebar diciutkan atau diperluas.
+   Di luar @layer agar menang atas utilitas Tailwind (w-72, lg:pl-72). */
 @media (min-width: 64rem) {
     html[data-sidebar-collapsed] [data-sidebar] {
-        translate: -100% 0;
+        width: 4.75rem;
     }
 
     html[data-sidebar-collapsed] [data-sidebar-content] {
-        padding-left: 0;
+        padding-left: 4.75rem;
+    }
+
+    html[data-sidebar-collapsed] [data-sidebar-label] {
+        display: none;
+    }
+
+    html[data-sidebar-collapsed] [data-sidebar-user] {
+        justify-content: center;
     }
 }

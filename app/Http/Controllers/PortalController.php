@@ -10,6 +10,13 @@ use Illuminate\Http\Request;
 
 class PortalController extends Controller
 {
+    public function home(): View
+    {
+        return view('portal.home', [
+            'dpPercent' => (int) round((float) config('rental.dp_rate', 0.30) * 100),
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));

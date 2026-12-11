@@ -6,7 +6,8 @@ use App\Http\Controllers\Customer\CustomerRentalController;
 use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PortalController::class, 'index'])->name('home');
+Route::get('/', [PortalController::class, 'home'])->name('home');
+Route::get('/catalog', [PortalController::class, 'index'])->name('portal.vehicles.index');
 Route::get('/catalog/{vehicle}', [PortalController::class, 'show'])->name('portal.vehicles.show');
 
 Route::middleware('guest:customer')->group(function (): void {

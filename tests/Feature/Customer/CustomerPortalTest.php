@@ -33,15 +33,78 @@ class CustomerPortalTest extends TestCase
             'status' => VehicleStatus::Maintenance,
         ]);
 
-        $this->get('/')
+        $this->get('/catalog')
             ->assertOk()
             ->assertSee('Toyota Avanza')
             ->assertSee('Yamaha NMAX');
 
-        $this->get('/?type=car&search=Avanza')
+        $this->get('/catalog?type=car&search=Avanza')
             ->assertOk()
             ->assertSee('Toyota Avanza')
             ->assertDontSee('Yamaha NMAX');
+    }
+
+    public function test_guest_sees_landing_page_with_tagline_slideshow_and_catalog_link(): void
+    {
+        $response = $this->get('/')
+            ->assertOk()
+            ->assertSee('Pesan mudah, langsung jalan.')
+            ->assertSee('Lihat Kendaraan')
+            ->assertSee(route('portal.vehicles.index'))
+            ->assertSee('Masuk')
+            ->assertSee('Daftar')
+            ->assertDontSee('Menu akun');
+
+        foreach (['suv', 'scooter', 'sunset', 'motorcycle'] as $photo) {
+            $response->assertSee("images/hero/{$photo}.jpg", false);
+            $this->assertFileExists(public_path("images/hero/{$photo}.jpg"));
+        }
+    }
+
+    public function test_customer_sees_my_rentals_instead_of_login_on_landing_page(): void
+    {
+        $customer = Customer::factory()->create();
+
+        $this->actingAs($customer, 'customer')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Pesanan Saya')
+            ->assertDontSee(route('customer.login'))
+            ->assertDontSee(route('customer.register'));
+    }
+
+    public function test_customer_header_has_account_menu_with_profile_and_logout(): void
+    {
+        $customer = Customer::factory()->create(['name' => 'Budi Santoso', 'email' => 'budi@example.test']);
+
+        $this->actingAs($customer, 'customer')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Menu akun')
+            ->assertSee('Budi Santoso')
+            ->assertSee('budi@example.test')
+            ->assertSee(route('customer.profile.edit'), false)
+            ->assertSee(route('customer.logout'), false)
+            ->assertSee('Keluar');
+    }
+
+    public function test_public_pages_show_footer_with_service_links(): void
+    {
+        $this->get('/catalog')
+            ->assertOk()
+            ->assertSee('Sewa Mobil')
+            ->assertSee('Sewa Motor')
+            ->assertSee(route('portal.vehicles.index', ['type' => 'car']), false)
+            ->assertSee(route('portal.vehicles.index', ['type' => 'motorcycle']), false)
+            ->assertSee('Seluruh hak cipta dilindungi');
+    }
+
+    public function test_catalog_page_links_back_to_landing_page(): void
+    {
+        $this->get('/catalog')
+            ->assertOk()
+            ->assertSee('Beranda')
+            ->assertSee('href="'.route('home').'"', false);
     }
 
     public function test_guest_can_view_public_vehicle_detail(): void

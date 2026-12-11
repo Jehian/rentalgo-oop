@@ -119,6 +119,8 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertSee('data-sidebar-toggle', false)
             ->assertSee('data-sidebar-content', false)
+            ->assertSee('data-sidebar-label', false)
+            ->assertSee('title="Pelanggan"', false)
             ->assertSee('rentalgo.sidebarCollapsed', false)
             ->assertDontSee('Sistem Rental Kendaraan')
             ->assertDontSee('Sistem Informasi Rental Kendaraan');

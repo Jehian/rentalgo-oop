@@ -1,7 +1,7 @@
 @props(['id', 'title' => null, 'maxWidth' => 'max-w-lg'])
 
-<dialog id="{{ $id }}" data-modal class="m-auto w-full max-w-[calc(100%-2rem)] rounded-2xl border-0 bg-transparent p-0 backdrop:bg-slate-900/60">
-    <div class="w-full {{ $maxWidth }} rounded-2xl bg-white shadow-xl">
+<dialog id="{{ $id }}" data-modal class="m-auto w-[calc(100%-2rem)] {{ $maxWidth }} rounded-2xl border-0 bg-transparent p-0 backdrop:bg-slate-900/60">
+    <div class="rounded-2xl bg-white shadow-xl">
         <header class="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
             <h2 class="text-base font-semibold text-slate-900">{{ $title }}</h2>
             <button type="button" data-modal-close class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup dialog">

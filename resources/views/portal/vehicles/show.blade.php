@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="space-y-6">
-        <a href="{{ route('home') }}" class="inline-block text-sm text-slate-600 hover:text-slate-900">
+        <a href="{{ route('portal.vehicles.index') }}" class="inline-block text-sm text-slate-600 hover:text-slate-900">
             ← Kembali ke Katalog
         </a>
 

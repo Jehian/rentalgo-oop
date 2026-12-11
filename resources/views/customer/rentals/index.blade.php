@@ -10,7 +10,7 @@
                 <p class="text-sm text-slate-500">Daftar transaksi rental dan status pembayaran Anda.</p>
             </div>
 
-            <x-button :href="route('home')" variant="primary" size="sm">Sewa Kendaraan Lain</x-button>
+            <x-button :href="route('portal.vehicles.index')" variant="primary" size="sm">Sewa Kendaraan Lain</x-button>
         </div>
 
         <x-card>
