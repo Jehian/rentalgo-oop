@@ -84,6 +84,32 @@ publicMenuToggle?.addEventListener('click', () => {
     publicMenuToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
 });
 
+// Menu akun pelanggan di header publik: ikon pengguna membuka dropdown berisi Profil dan Keluar.
+const accountMenu = document.querySelector('[data-account-menu]');
+
+if (accountMenu) {
+    const toggle = accountMenu.querySelector('[data-account-toggle]');
+    const panel = accountMenu.querySelector('[data-account-panel]');
+
+    const setOpen = (open) => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    document.addEventListener('click', (event) => {
+        if (!accountMenu.contains(event.target)) {
+            setOpen(false);
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+}
+
 const bookingEstimator = document.querySelector('[data-booking-estimator]');
 
 if (bookingEstimator) {

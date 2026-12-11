@@ -49,7 +49,7 @@
     </form>
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
-        <a href="{{ route('home') }}" class="hover:text-slate-900">← Kembali ke Katalog</a>
+        <a href="{{ route('home') }}" class="hover:text-slate-900">← Kembali ke Beranda</a>
         <a href="{{ route('customer.register') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Daftar Akun</a>
     </div>
 @endsection
