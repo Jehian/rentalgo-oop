@@ -26,23 +26,27 @@ dokumen UAS menang; perbaiki dokumen proyek melalui PR.
 |---|---|
 | Repository | `https://github.com/Jehian/rentalgo-oop` |
 | Branch dokumentasi | `main` |
-| Commit terakhir | `main`: merge PR #4 `9bcdf98` |
+| Commit terakhir | `main`: merge PR #7 `7173d88` (PR #5 `02d8967` dan PR #6 `80ee924` juga sudah merged) |
 | Framework | Laravel 13.44.1 |
 | PHP CLI | 8.4.15 (minimum 8.3) |
 | Node/npm | 22.16.0 / npm terpasang |
 | Database lokal | MySQL 8.4.7 WAMP, `127.0.0.1:3306`, database `rentalgo` |
-| Implementasi aplikasi | Phase 1–3 merged; Phase 4 (rental & pembayaran) merged ke `main` (PR #4) |
+| Implementasi aplikasi | Phase 1–4 merged; Phase 5 sebagian: bonus REST API, invoice PDF, notifikasi booking, skema bayar lunas/DP, SweetAlert2, sidebar collapse, dan landing page Part 1 merged; landing page Part 2 di `phase/05-landing-extras` |
 | Migration bisnis | 5 tabel + role + auth kolom `customers` + `rentals.user_id` nullable |
-| Model/controller/service/view | Model/service/auth/dashboard/portal pelanggan/master data/rental/payment tersedia |
-| Test | 96 test lulus (499 assertions) |
+| Model/controller/service/view | Model/service/auth/dashboard/portal pelanggan/master data/rental/payment/API/invoice/landing tersedia |
+| Test | 127 lulus (649 assertions) di `main`; 128 lulus (655 assertions) di `phase/05-landing-extras` |
 | Docker | Tidak digunakan |
 
-Phase 0, Phase 1, Phase 2, dan Phase 3 sudah selesai dan digabung ke `main`. Phase 3 melalui PR #3
-(`9a738fb`). Phase 4 (transaksi rental dan pembayaran) sudah diimplementasikan dan diverifikasi lokal
-pada branch `phase/04-rental-payment` dengan commit `448993f` (implementasi), `9a6073d` (test), dan
-`ce5ae7d` (dokumentasi): 96 test lulus, Pint/build lulus, MySQL `migrate:fresh --seed` berhasil,
-smoke test browser lulus, dan 11 screenshot tersedia di `docs/assets/phase-04/`. Branch sudah di-push
-dan sudah di-merge ke `main` (PR #4, `9bcdf98`).
+Phase 0–4 sudah selesai dan digabung ke `main` (PR #1–#4). Phase 5 berjalan: PR #5 (`02d8967`)
+menambah REST API read-only, invoice PDF, dan notifikasi booking; PR #6 (`80ee924`) menambah skema
+bayar lunas/DP, SweetAlert2, dan sidebar collapse; PR #7 (`7173d88`) mengubah `/` menjadi landing page
+dan memindahkan katalog ke `/catalog`. Baseline `main` = 127 test lulus (649 assertions).
+
+Landing page Part 2 (bagian "Tarif dan ketentuan" dari `config/rental.php`, refactor `pricingConfig`,
+test config-driven, pass responsif/aksesibilitas) sudah dikerjakan Steven Zega di branch
+`phase/05-landing-extras`: 128 test lulus (655 assertions), Pint dan Vite build lulus. Setelah Part 2
+di-merge, Jason dan Steven (422024001) melakukan QC sesuai `docs/tasks/`; detail urutan kerja ada di
+`docs/tasks/TASK_STEVEN_ZEGA.md`, `TASK_JASON.md`, dan `TASK_STEVEN_422024001.md`.
 
 ## 3. Kontrak Phase 1 (Tersedia di Main)
 
@@ -223,8 +227,10 @@ screenshot Phase 4 selesai. PR #4 sudah di-merge ke `main`.
 - E2E test, verifikasi MySQL, SQL dump, screenshot.
 - Laporan akhir 8 bagian, slide, rehearsal.
 - Verifikasi traceability, LOC, class, tabel, fitur tambahan.
-- Bonus REST API, invoice PDF, dan notifikasi booking (polling) sudah diimplementasikan di cabang `phase/05-integration` (ADR-033).
-- Antarmuka dashboard: pesan flash/validasi dan toast memakai SweetAlert2 lewat `x-flash` (ADR-035), lonceng punya dropdown riwayat booking, sidebar dapat di-collapse (atribut `data-sidebar-collapsed` + `localStorage`). Setelah menarik perubahan ini jalankan `npm install`.
+- Bonus REST API, invoice PDF, dan notifikasi booking (polling) sudah **merged** lewat PR #5 (ADR-033).
+- Skema bayar lunas/DP sudah merged lewat PR #6 (ADR-034).
+- Antarmuka dashboard: pesan flash/validasi dan toast memakai SweetAlert2 lewat `x-flash` (ADR-035), lonceng punya dropdown riwayat booking, sidebar dapat di-collapse (atribut `data-sidebar-collapsed` + `localStorage`) — semua merged di PR #6. Setelah menarik perubahan ini jalankan `npm install`; setelah PR #5 jalankan `composer install` agar Dompdf tersedia.
+- Landing page Part 1 merged lewat PR #7; Part 2 ada di `phase/05-landing-extras` dan menunggu PR/merge sebelum QC dimulai.
 - Perbarui contribution log.
 
 ## 5. Environment dan Perintah
@@ -294,8 +300,10 @@ git switch -c phase/04-rental-payment
 ```
 
 Branch Phase 3 (`phase/03-master-data`) sudah merged ke `main` melalui PR #3 (`9a738fb`).
-Phase 4 sudah di-merge ke `main`. Branch berikutnya untuk Phase 5:
-`phase/05-integration`, dibuat dari `main` terbaru.
+Phase 4 sudah di-merge ke `main`. Phase 5 sebagian: `phase/05-integration` (PR #5/#6) dan
+`phase/05-landing-page` (PR #7) sudah merged. Branch kerja saat ini adalah
+`phase/05-landing-extras` (landing page Part 2); setelah di-merge, QC memakai branch
+`fix/<area>-<singkat>` yang dibuat dari `main` terbaru.
 
 ## 6. Gotcha Environment
 
@@ -347,7 +355,7 @@ Aturan lengkap di `AGENTS.md`. Ringkasan:
 
 ## 9. Pertanyaan Terbuka
 
-1. Phase 4: PR #4 sudah di-merge ke `main`; catatan review di repo belum ada.
+1. PR #4–#7 sudah di-merge ke `main`; aturan review dihapus (ADR-032), konfirmasi tim lewat WhatsApp. Belum ada catatan review di repo.
 2. Format final UML (Mermaid/PNG).
 3. Jadwal presentasi.
 
