@@ -61,6 +61,24 @@ class CustomerPortalTest extends TestCase
         }
     }
 
+    public function test_landing_rates_and_terms_follow_rental_configuration(): void
+    {
+        config([
+            'rental.dp_rate' => 0.4,
+            'rental.car_insurance_rate' => 0.15,
+            'rental.motorcycle_weekly_discount_rate' => 0.2,
+            'rental.late_fee_rate_per_day' => 0.75,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Tarif dan ketentuan')
+            ->assertSee('40%')
+            ->assertSee('15%')
+            ->assertSee('20%')
+            ->assertSee('75%');
+    }
+
     public function test_customer_sees_my_rentals_instead_of_login_on_landing_page(): void
     {
         $customer = Customer::factory()->create();
