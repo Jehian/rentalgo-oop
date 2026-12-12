@@ -12,6 +12,8 @@
             ['file' => 'motorcycle.jpg', 'position' => 'object-[50%_85%]'],
         ];
 
+        $dpPercent = (int) round($pricingConfig['dp_rate'] * 100);
+
         $steps = [
             ['title' => 'Pilih kendaraan', 'text' => 'Buka katalog dan pilih unit yang tersedia. Estimasi biaya langsung terlihat sebelum Anda memesan.'],
             ['title' => 'Booking dan bayar', 'text' => "Masuk atau daftar, pilih tanggal sewa, lalu bayar lunas atau DP {$dpPercent}%. Sisanya dilunasi di tempat."],
