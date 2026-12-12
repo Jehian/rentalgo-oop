@@ -2,12 +2,12 @@
 
 | Item | Nilai |
 |---|---|
-| Fase saat ini | Phase 4 — Transaksi Rental & Pembayaran (sudah di-merge, PR #4) |
-| Status fase | Implementasi dan verifikasi lokal selesai oleh Jason (`phase/04-rental-payment`); 96 test lulus (499 assertions); Pint passed; Vite build passed; MySQL `migrate:fresh --seed` dan smoke test browser passed; 11 screenshot tersedia; PR #4 sudah di-merge ke `main` (`9bcdf98`) |
-| Branch | `phase/04-rental-payment` (pushed; commit `448993f`, `9a6073d`, `ce5ae7d`) |
-| Implementasi aplikasi | Auth, layout, dashboard, portal pelanggan, CRUD pelanggan, CRUD kendaraan, transaksi rental (create/edit/return/cancel), dan CRUD pembayaran (record/edit/delete pending/mark-paid/mark-failed) selesai |
-| Terakhir diperbarui | 26 November 2026 |
-| Diperbarui oleh | Tim RentalGo (branch `phase/04-rental-payment`) |
+| Fase saat ini | Phase 5 — Integration & Delivery |
+| Status fase | PR #5 (bonus REST API, invoice PDF, notifikasi booking), PR #6 (skema bayar lunas/DP, SweetAlert2, sidebar collapse), dan PR #7 (landing page Part 1) sudah di-merge ke `main`. Landing page Part 2 dikerjakan di branch `phase/05-landing-extras`: 128 test lulus (655 assertions), Pint passed, Vite build passed, pass responsif/aksesibilitas 390/768/1440 px selesai; belum di-commit/di-push pada saat status ini ditulis |
+| Branch | `main` = `7173d88` (PR #7); cabang kerja `phase/05-landing-extras` (Part 2, menunggu commit/push/PR) |
+| Implementasi aplikasi | Auth, layout, dashboard, portal pelanggan, CRUD pelanggan/kendaraan, rental & pembayaran, REST API read-only, invoice PDF, notifikasi booking, skema bayar lunas/DP, dan landing page Part 1 selesai di `main`; landing page Part 2 (tarif dan ketentuan) ada di branch kerja |
+| Terakhir diperbarui | 12 Desember 2026 |
+| Diperbarui oleh | Steven Zega (`steven.422024020@civitas.ukrida.ac.id`) |
 
 ## 1. Ringkasan Status
 
@@ -30,6 +30,18 @@ PR #4 sudah di-merge ke `main` (merge commit `9bcdf98`). Link PR:
 https://github.com/Jehian/rentalgo-oop/pull/4. Reviewer (`StevenZega`, `Steven-422024001`) sudah
 diminta untuk review. Catatan review di repo belum ada.
 
+Phase 5 berjalan bertahap. PR #5 (`02d8967`, bonus REST API read-only, invoice PDF via Dompdf, dan
+notifikasi booking polling), PR #6 (`80ee924`, skema bayar lunas/DP, SweetAlert2, sidebar collapse,
+perbaikan form kendaraan), dan PR #7 (`7173d88`, landing page Part 1: `/` sebagai landing, katalog
+pindah ke `/catalog`, hero slideshow, header/footer baru, 5 test baru) sudah di-merge ke `main`.
+Baseline `main` setelah PR #7: 127 test lulus (649 assertions). Landing page Part 2 dikerjakan oleh
+Steven Zega (`steven.422024020@civitas.ukrida.ac.id`) di branch `phase/05-landing-extras`:
+`pricingConfig` dipakai bersama oleh `home()` dan `show()`, section "Tarif dan ketentuan" memuat
+empat angka dari `config/rental.php`, satu test config-driven ditambahkan, dan pass responsif/
+aksesibilitas 390/768/1440 px selesai tanpa temuan. Hasil verifikasi: 128 test lulus (655
+assertions), Pint passed, Vite build passed. Setelah PR Part 2 di-merge, Jason dan Steven
+(422024001) melakukan QC (checklist J1–J17 dan S1–S16) sesuai `docs/tasks/`.
+
 ## 2. Status Fase
 
 | Fase | Status | Catatan |
@@ -39,7 +51,7 @@ diminta untuk review. Catatan review di repo belum ada.
 | 2 — Auth, Layout & Dashboard | Merged | PR #2, merge commit `c4847c2`; termasuk portal pelanggan; 47 test saat itu |
 | 3 — Master Data CRUD | Merged | PR #3, merge commit `9a738fb`; CRUD pelanggan/kendaraan, upload gambar, 74 test saat itu |
 | 4 — Rental & Payment Workflow | Merged (PR #4, `9bcdf98`) | Commit `448993f`, `9a6073d`, `ce5ae7d`; 96 test; MySQL + browser smoke test; 11 screenshot |
-| 5 — Integration & Delivery | Belum dimulai | Dependensi: Phase 2–4 |
+| 5 — Integration & Delivery | Sedang berjalan | PR #5–#7 merged di `main`; landing page Part 2 di `phase/05-landing-extras` (128 test); QC Jason dan Steven 422024001 menunggu aba-aba setelah Part 2 di-merge |
 
 ## 3. Progres Requirement
 
@@ -61,12 +73,13 @@ diminta untuk review. Catatan review di repo belum ada.
 | CRUD pelanggan | Implemented & merged (Phase 3) |
 | CRUD kendaraan | Implemented & merged (Phase 3) |
 | Rental dan pembayaran | Implemented + merged (Phase 4) |
-| Bonus UAS | REST API, invoice PDF, dan notifikasi booking (polling, dropdown riwayat + toast) Implemented di `phase/05-integration` (belum di-merge); Docker tidak dipakai |
-| Skema pembayaran booking | Bayar lunas atau DP + pelunasan di tempat, dikonfirmasi Admin/Staff (ADR-034); Implemented lokal di `phase/05-integration`, belum di-commit |
-| Antarmuka dashboard | Pesan sukses/error/validasi memakai SweetAlert2 (ADR-035), sidebar dapat di-collapse ke kiri, teks penjelas berlebih dihapus; Implemented lokal di `phase/05-integration`, belum di-commit |
-| Test | 122 passed (612 assertions) di `phase/05-integration`; 96 passed di `main` |
+| Bonus UAS | REST API read-only, invoice PDF (Dompdf), dan notifikasi booking (polling, dropdown riwayat + toast) Implemented & merged (PR #5, `02d8967`); Docker tidak dipakai |
+| Skema pembayaran booking | Bayar lunas atau DP + pelunasan di tempat, dikonfirmasi Admin/Staff (ADR-034); Implemented & merged (PR #6, `80ee924`) |
+| Antarmuka dashboard | Pesan sukses/error/validasi memakai SweetAlert2 (ADR-035), sidebar dapat di-collapse ke kiri, teks penjelas berlebih dihapus; Implemented & merged (PR #6) |
+| Landing page | Part 1 (`/` landing, katalog di `/catalog`, hero slideshow, header/footer) Implemented & merged (PR #7, `7173d88`); Part 2 (tarif dan ketentuan dari `config/rental.php`, test config-driven, pass responsif/aksesibilitas) Implemented di `phase/05-landing-extras`, menunggu PR |
+| Test | 127 passed (649 assertions) di `main`; 128 passed (655 assertions) di `phase/05-landing-extras` |
 | SQL dump | 0% (Phase 5) |
-| Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia |
+| Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia di `docs/assets/`; bukti visual landing page Part 2 disimpan sementara di luar repo (`%TEMP%\opencode`) dan belum dimasukkan ke `docs/assets/` |
 | Laporan akhir | 0% (Phase 5) |
 | Presentasi | 0% (Phase 5) |
 
@@ -175,17 +188,21 @@ diminta untuk review. Catatan review di repo belum ada.
 
 ## 5. Yang Sedang Dikerjakan
 
-Phase 4 sudah di-merge ke `main` (`9bcdf98`). Pekerjaan
-yang tersisa hanya catatan review PR #4 di repo, jika ada.
-Tidak ada pekerjaan implementasi lain yang berjalan.
+Landing page Part 2 sudah selesai di branch `phase/05-landing-extras` dan menunggu commit/push/PR
+oleh Steven Zega. Setelah PR tersebut di-merge oleh Benny, giliran QC: Jason mengerjakan checklist
+J1–J17 (admin/staff, REST API, MySQL, clone bersih) dan Steven (422024001) mengerjakan checklist
+S1–S16 (portal pelanggan, responsif, konsistensi UI), menunggu aba-aba Benny. Bug yang terbukti
+diperbaiki di branch `fix/<area>-<singkat>` masing-masing.
 
 ## 6. Langkah Berikutnya
 
-1. Catat review PR #4 di repo jika sudah dilakukan (`php artisan test`, Pint, dan
-   memeriksa screenshot/smoke test.
-2. Merge PR #4 sudah selesai (`9bcdf98`).
-3. Mulai Phase 5 dari `main` terbaru: E2E, SQL dump, screenshot final, laporan akhir, presentasi, dan
-   finalisasi contribution log berdasarkan `git log`.
+1. Steven Zega: commit, push `phase/05-landing-extras`, dan buka PR ke `main` (Benny me-merge dengan
+   merge commit, lalu menghapus branch).
+2. Setelah Part 2 di-merge: `git switch main; git pull`; baseline 128 test harus tetap lulus.
+3. Jason dan Steven (422024001): QC sesuai `docs/tasks/TASK_JASON.md` dan
+   `docs/tasks/TASK_STEVEN_422024001.md`, laporkan hasil checklist dan bug yang ditemukan.
+4. Sisa Phase 5: verifikasi/E2E MySQL, SQL dump, screenshot final di `docs/assets/`, laporan akhir
+   8 bagian, slide/presentasi, dan finalisasi `CONTRIBUTION_LOG.md` berdasarkan `git log`.
 
 ## 7. Metrik Rencana
 
@@ -198,7 +215,7 @@ Tidak ada pekerjaan implementasi lain yang berjalan.
 | Fitur tambahan | ≥ 2 | 6 | Tercapai: chart, search, pagination, sorting, filter, upload gambar |
 | LOC | ≥ 1000 | Target ≥ 1000 | Belum dihitung final |
 | Entitas CRUD | ≥ 3 | Pelanggan, kendaraan, pembayaran (+ lifecycle rental) | 3 dari 3 selesai |
-| Test suite | Wajib berjalan | Unit + feature | 122 passed (612 assertions) di `phase/05-integration` |
+| Test suite | Wajib berjalan | Unit + feature | 127 passed (649 assertions) di `main`; 128 passed (655 assertions) di `phase/05-landing-extras` |
 
 ## 8. Pertanyaan Terbuka / Blockers
 
@@ -208,7 +225,7 @@ Tidak ada pekerjaan implementasi lain yang berjalan.
 | 2 | Reviewer Phase 4 | Syarat Definition of Done | `StevenZega` dan `Steven-422024001` sudah diminta review |
 | 3 | Format UML final (Mermaid/PNG) | Presentasi/dokumen | Default: Mermaid + PNG jika diminta |
 | 4 | Tanggal/format presentasi | Phase 5 | Menunggu informasi |
-| 5 | Polish UI/UX dan tampilan tabel mobile | Kenyamanan demo | Ditunda ke Phase 5 sesuai arahan pemilik proyek |
+| 5 | Polish UI/UX dan tampilan tabel mobile | Kenyamanan demo | Landing page Part 1 & 2 selesai; QC responsif oleh Steven (422024001) menunggu aba-aba |
 | 6 | Finalisasi kontribusi | Penilaian individu | Log berbasis task/commit disiapkan; final di Phase 5 |
 | 7 | Review PR #1–#4 tidak tercatat di GitHub | Bukti review untuk penilaian individu | Selesai: aturan review dihapus (ADR-032); konfirmasi tim lewat WhatsApp |
 | 8 | Commit `1fd5f7b` (dokumentasi) langsung ke `main` tanpa PR | Menyimpang dari aturan PR (ADR-014 hanya untuk Phase 0) | Keputusan tim: terima, atau buat PR susulan |
@@ -227,6 +244,7 @@ Tidak ada blocker teknis untuk review Phase 4.
 - Ekstensi `intl` belum aktif; aplikasi memakai `number_format`, bukan `Number::format`.
 - Chart.js 4.6.2 terpasang melalui npm; `npm run build` menghasilkan aset di `public/build`.
 - SweetAlert2 11 terpasang melalui npm (ADR-035); setelah menarik perubahan ini jalankan `npm install` lalu restart `npm run dev`.
+- Dompdf (`dompdf/dompdf` ^3.1) ditambahkan di PR #5 dan tercatat di `composer.json`/`composer.lock`. Karena `vendor/` tidak ikut di-commit, jalankan `composer install` setelah menarik `main`; jika tidak, `RentalInvoiceTest` gagal dengan `Class "Dompdf\Options" not found`.
 - Screenshot Phase 4 diambil dengan Chrome headless pada aplikasi lokal dan data seeder MySQL.
 - Docker tidak digunakan.
 

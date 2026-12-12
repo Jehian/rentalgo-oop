@@ -13,7 +13,7 @@ class PortalController extends Controller
     public function home(): View
     {
         return view('portal.home', [
-            'dpPercent' => (int) round((float) config('rental.dp_rate', 0.30) * 100),
+            'pricingConfig' => $this->pricingConfig(),
         ]);
     }
 
@@ -75,12 +75,18 @@ class PortalController extends Controller
         return view('portal.vehicles.show', [
             'vehicle' => $vehicle,
             'activeRentals' => $activeRentals,
-            'pricingConfig' => [
-                'car_insurance_rate' => (float) config('rental.car_insurance_rate', 0.10),
-                'motorcycle_weekly_discount_rate' => (float) config('rental.motorcycle_weekly_discount_rate', 0.10),
-                'motorcycle_weekly_min_days' => (int) config('rental.motorcycle_weekly_min_days', 7),
-                'dp_rate' => (float) config('rental.dp_rate', 0.30),
-            ],
+            'pricingConfig' => $this->pricingConfig(),
         ]);
+    }
+
+    private function pricingConfig(): array
+    {
+        return [
+            'car_insurance_rate' => (float) config('rental.car_insurance_rate', 0.10),
+            'motorcycle_weekly_discount_rate' => (float) config('rental.motorcycle_weekly_discount_rate', 0.10),
+            'motorcycle_weekly_min_days' => (int) config('rental.motorcycle_weekly_min_days', 7),
+            'late_fee_rate_per_day' => (float) config('rental.late_fee_rate_per_day', 0.50),
+            'dp_rate' => (float) config('rental.dp_rate', 0.30),
+        ];
     }
 }
