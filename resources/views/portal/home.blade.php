@@ -66,4 +66,29 @@
             </ol>
         </div>
     </section>
+
+    <section id="tarif" aria-labelledby="rates-heading" class="border-t border-slate-200 bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+            <h2 id="rates-heading" class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Tarif dan ketentuan</h2>
+
+            <dl class="mt-10 divide-y divide-slate-200 border-y border-slate-200">
+                <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt class="font-semibold text-slate-950">Mobil</dt>
+                    <dd class="text-slate-600">Total sewa = tarif harian × durasi inklusif + asuransi {{ (int) round($pricingConfig['car_insurance_rate'] * 100) }}%.</dd>
+                </div>
+                <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt class="font-semibold text-slate-950">Motor</dt>
+                    <dd class="text-slate-600">Diskon {{ (int) round($pricingConfig['motorcycle_weekly_discount_rate'] * 100) }}% untuk sewa minimal {{ $pricingConfig['motorcycle_weekly_min_days'] }} hari.</dd>
+                </div>
+                <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt class="font-semibold text-slate-950">Pembayaran</dt>
+                    <dd class="text-slate-600">Bayar lunas atau DP {{ $dpPercent }}%, sisa dilunasi di tempat; pembayaran dikonfirmasi Admin/Staff.</dd>
+                </div>
+                <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt class="font-semibold text-slate-950">Keterlambatan</dt>
+                    <dd class="text-slate-600">Denda {{ (int) round($pricingConfig['late_fee_rate_per_day'] * 100) }}% dari tarif harian untuk setiap hari terlambat.</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
 @endsection
