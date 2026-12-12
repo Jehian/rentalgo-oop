@@ -3,11 +3,11 @@
 | Item | Nilai |
 |---|---|
 | Fase saat ini | Phase 5 — Integration & Delivery |
-| Status fase | PR #5 (bonus REST API, invoice PDF, notifikasi booking), PR #6 (skema bayar lunas/DP, SweetAlert2, sidebar collapse), dan PR #7 (landing page Part 1) sudah di-merge ke `main`. Landing page Part 2 dikerjakan di branch `phase/05-landing-extras`: 128 test lulus (655 assertions), Pint passed, Vite build passed, pass responsif/aksesibilitas 390/768/1440 px selesai; belum di-commit/di-push pada saat status ini ditulis |
-| Branch | `main` = `7173d88` (PR #7); cabang kerja `phase/05-landing-extras` (Part 2, menunggu commit/push/PR) |
-| Implementasi aplikasi | Auth, layout, dashboard, portal pelanggan, CRUD pelanggan/kendaraan, rental & pembayaran, REST API read-only, invoice PDF, notifikasi booking, skema bayar lunas/DP, dan landing page Part 1 selesai di `main`; landing page Part 2 (tarif dan ketentuan) ada di branch kerja |
+| Status fase | PR #5 (bonus REST API, invoice PDF, notifikasi booking), PR #6 (skema bayar lunas/DP, SweetAlert2, sidebar collapse), PR #7 (landing page Part 1), dan PR #8 (landing page Part 2) sudah di-merge ke `main`. Pada `main`: 128 test lulus (655 assertions), Pint passed, `npm run build` passed. QC oleh Jason dan Steven (422024001) belum dimulai; verifikasi E2E MySQL, SQL dump, screenshot final, dan laporan akhir belum dikerjakan |
+| Branch | `main`, merge terakhir PR #8 `9e34398`; semua branch `phase/05-*` sudah merged dan dihapus dari GitHub |
+| Implementasi aplikasi | Auth, layout, dashboard, portal pelanggan, CRUD pelanggan/kendaraan, rental & pembayaran, REST API read-only, invoice PDF, notifikasi booking, skema bayar lunas/DP, dan landing page (Part 1 dan 2) selesai di `main` |
 | Terakhir diperbarui | 12 Desember 2026 |
-| Diperbarui oleh | Steven Zega (`steven.422024020@civitas.ukrida.ac.id`) |
+| Diperbarui oleh | Benny Anderson (422024008) |
 
 ## 1. Ringkasan Status
 
@@ -32,15 +32,15 @@ diminta untuk review. Catatan review di repo belum ada.
 
 Phase 5 berjalan bertahap. PR #5 (`02d8967`, bonus REST API read-only, invoice PDF via Dompdf, dan
 notifikasi booking polling), PR #6 (`80ee924`, skema bayar lunas/DP, SweetAlert2, sidebar collapse,
-perbaikan form kendaraan), dan PR #7 (`7173d88`, landing page Part 1: `/` sebagai landing, katalog
-pindah ke `/catalog`, hero slideshow, header/footer baru, 5 test baru) sudah di-merge ke `main`.
-Baseline `main` setelah PR #7: 127 test lulus (649 assertions). Landing page Part 2 dikerjakan oleh
-Steven Zega (`steven.422024020@civitas.ukrida.ac.id`) di branch `phase/05-landing-extras`:
-`pricingConfig` dipakai bersama oleh `home()` dan `show()`, section "Tarif dan ketentuan" memuat
-empat angka dari `config/rental.php`, satu test config-driven ditambahkan, dan pass responsif/
-aksesibilitas 390/768/1440 px selesai tanpa temuan. Hasil verifikasi: 128 test lulus (655
-assertions), Pint passed, Vite build passed. Setelah PR Part 2 di-merge, Jason dan Steven
-(422024001) melakukan QC (checklist J1–J17 dan S1–S16) sesuai `docs/tasks/`.
+perbaikan form kendaraan), PR #7 (`7173d88`, landing page Part 1: `/` sebagai landing, katalog
+pindah ke `/catalog`, hero slideshow, header/footer baru, sidebar admin menjadi rel ikon, 5 test
+baru), dan PR #8 (`9e34398`, landing page Part 2 oleh Steven Zega (422024020): `pricingConfig`
+dipakai bersama oleh `home()` dan `show()`, section "Tarif dan ketentuan" memuat empat angka dari
+`config/rental.php`, satu test config-driven) sudah di-merge ke `main`. Verifikasi pada `main`
+(12 Desember 2026): `php artisan test` 128 lulus (655 assertions), `vendor/bin/pint --test` passed,
+`npm run build` passed. Pass responsif/aksesibilitas 390/768/1440 px untuk Part 2 dilaporkan Steven
+Zega tanpa temuan; bukti visualnya belum ada di repo. Berikutnya Jason dan Steven (422024001)
+melakukan QC (checklist J1–J17 dan S1–S16) sesuai `docs/tasks/`.
 
 ## 2. Status Fase
 
@@ -51,21 +51,21 @@ assertions), Pint passed, Vite build passed. Setelah PR Part 2 di-merge, Jason d
 | 2 — Auth, Layout & Dashboard | Merged | PR #2, merge commit `c4847c2`; termasuk portal pelanggan; 47 test saat itu |
 | 3 — Master Data CRUD | Merged | PR #3, merge commit `9a738fb`; CRUD pelanggan/kendaraan, upload gambar, 74 test saat itu |
 | 4 — Rental & Payment Workflow | Merged (PR #4, `9bcdf98`) | Commit `448993f`, `9a6073d`, `ce5ae7d`; 96 test; MySQL + browser smoke test; 11 screenshot |
-| 5 — Integration & Delivery | Sedang berjalan | PR #5–#7 merged di `main`; landing page Part 2 di `phase/05-landing-extras` (128 test); QC Jason dan Steven 422024001 menunggu aba-aba setelah Part 2 di-merge |
+| 5 — Integration & Delivery | Sedang berjalan | PR #5–#8 merged di `main` (128 test); QC Jason dan Steven 422024001 menunggu aba-aba Benny; E2E MySQL, SQL dump, screenshot final, dan laporan akhir belum |
 
 ## 3. Progres Requirement
 
 | Area | Status |
 |---|---|
 | Requirement UAS diekstrak | Selesai (66 ID) |
-| Traceability matrix | Diperbarui; requirement Phase 1–4 berstatus `Implemented`; `Verified` menunggu bukti review PR #4 |
+| Traceability matrix | Diperbarui 12 Des 2026: 38 dari 66 ID `Implemented`, belum ada `Verified`; `Verified` menunggu QC, E2E MySQL, dan bukti review |
 | PRD | Selesai |
 | Arsitektur dan UML | Selesai (dokumen) |
 | Database schema dan ERD | Selesai (dokumen) |
 | Phase plan dan pembagian tim | Selesai |
 | Workflow Git dan AI handoff | Selesai |
-| Implementasi OOP | Domain/service, dashboard, `VehicleImageService`, `PaymentService`, dan `RentalService` |
-| Database/migration | 5 tabel bisnis + role (Phase 1) + kolom auth pelanggan dan `rentals.user_id` nullable (Phase 2); tidak ada perubahan Phase 3/4 |
+| Implementasi OOP | Domain/service, dashboard, `VehicleImageService`, `PaymentService`, `RentalService`, dan `InvoiceService` |
+| Database/migration | 5 tabel bisnis + role (Phase 1) + kolom auth pelanggan dan `rentals.user_id` nullable (Phase 2); tidak ada perubahan Phase 3–5 |
 | Autentikasi | Implemented & merged (Phase 2) |
 | Layout dan komponen UI | Implemented & merged (Phase 2); link master/transaksi aktif |
 | Portal pelanggan | Implemented & merged (Phase 2) |
@@ -75,11 +75,11 @@ assertions), Pint passed, Vite build passed. Setelah PR Part 2 di-merge, Jason d
 | Rental dan pembayaran | Implemented + merged (Phase 4) |
 | Bonus UAS | REST API read-only, invoice PDF (Dompdf), dan notifikasi booking (polling, dropdown riwayat + toast) Implemented & merged (PR #5, `02d8967`); Docker tidak dipakai |
 | Skema pembayaran booking | Bayar lunas atau DP + pelunasan di tempat, dikonfirmasi Admin/Staff (ADR-034); Implemented & merged (PR #6, `80ee924`) |
-| Antarmuka dashboard | Pesan sukses/error/validasi memakai SweetAlert2 (ADR-035), sidebar dapat di-collapse ke kiri, teks penjelas berlebih dihapus; Implemented & merged (PR #6) |
-| Landing page | Part 1 (`/` landing, katalog di `/catalog`, hero slideshow, header/footer) Implemented & merged (PR #7, `7173d88`); Part 2 (tarif dan ketentuan dari `config/rental.php`, test config-driven, pass responsif/aksesibilitas) Implemented di `phase/05-landing-extras`, menunggu PR |
-| Test | 127 passed (649 assertions) di `main`; 128 passed (655 assertions) di `phase/05-landing-extras` |
+| Antarmuka dashboard | Pesan sukses/error/validasi memakai SweetAlert2 (ADR-035), sidebar dapat di-collapse, teks penjelas berlebih dihapus; Implemented & merged (PR #6). Sejak PR #7 sidebar desktop yang diciutkan menjadi rel ikon |
+| Landing page | Part 1 (`/` landing, katalog di `/catalog`, hero slideshow, header/footer) Implemented & merged (PR #7, `7173d88`); Part 2 (tarif dan ketentuan dari `config/rental.php`, test config-driven) Implemented & merged (PR #8, `9e34398`); keputusan di ADR-036; QC belum |
+| Test | 128 passed (655 assertions) di `main` (`9e34398`) |
 | SQL dump | 0% (Phase 5) |
-| Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia di `docs/assets/`; bukti visual landing page Part 2 disimpan sementara di luar repo (`%TEMP%\opencode`) dan belum dimasukkan ke `docs/assets/` |
+| Screenshot | Login/dashboard (Phase 2), pelanggan/kendaraan (Phase 3), rental/pembayaran (Phase 4) tersedia di `docs/assets/`; screenshot landing page dan halaman Phase 5 belum ada di repo |
 | Laporan akhir | 0% (Phase 5) |
 | Presentasi | 0% (Phase 5) |
 
@@ -186,21 +186,47 @@ assertions), Pint passed, Vite build passed. Setelah PR Part 2 di-merge, Jason d
 | Responsif | Screenshot 1440px dan 390px di `docs/assets/phase-04/` |
 | Reviewer | Merged (`9bcdf98`); catatan review di repo belum ada |
 
+### 4.8 Phase 5 — Integration & Delivery (berjalan)
+
+- [x] REST API read-only: `GET /api/vehicles`, `/api/vehicles/{id}` (publik) dan `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic Admin/Staff), batas 60 permintaan per menit (ADR-033, PR #5).
+- [x] Invoice rental PDF via Dompdf: `InvoiceService`, `RentalController@invoice` (ADR-033, PR #5).
+- [x] Notifikasi booking baru: polling 5 detik, lonceng dengan dropdown riwayat, dan toast (ADR-033, PR #5).
+- [x] Skema pembayaran booking: bayar lunas atau DP + pelunasan di tempat (`PaymentPlan`, `PaymentService::recordBookingPayments`; ADR-034, PR #6).
+- [x] SweetAlert2 untuk pesan flash, dialog validasi, dan toast (`x-flash`; ADR-035), perbaikan form kendaraan yang "mengulang", dan sidebar dapat di-collapse (PR #6).
+- [x] Landing page Part 1 (PR #7, ADR-036): `/` landing page, katalog di `/catalog`, hero slideshow 4 foto dengan kredit, header tiga kolom + menu akun pelanggan, footer, komponen `x-plate` dan `x-vehicle-card`, `x-button` varian `outline` dan ukuran `lg`, modal dipusatkan, sidebar admin menjadi rel ikon, 5 test baru.
+- [x] Landing page Part 2 (PR #8): `PortalController::pricingConfig()` dipakai `home()` dan `show()`, section "Tarif dan ketentuan" dari `config/rental.php`, satu test config-driven.
+- [ ] QC admin/staff, REST API, MySQL, dan clone bersih (Jason; checklist J1–J17).
+- [ ] QC sisi pelanggan, responsif, dan konsistensi UI (Steven 422024001; checklist S1–S16).
+- [ ] Verifikasi E2E di MySQL, SQL dump (`database/schema/rentalgo.sql`), screenshot final, laporan akhir, dan presentasi.
+- [ ] Rekonsiliasi akhir `docs/CONTRIBUTION_LOG.md` dengan `git log`.
+
+### 4.9 Verifikasi Phase 5 (sementara)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `php artisan test` | 128 passed (655 assertions) di `main` (`9e34398`), 12 Desember 2026 |
+| `vendor\bin\pint --test` | Passed |
+| `npm run build` | Passed; CSS 81,43 kB (gzip 15,67 kB), JS 295,69 kB (gzip 95,11 kB) |
+| `php artisan route:list --except-vendor` | 55 route (landing `/`, katalog `/catalog`, REST API, notifikasi, rental, pembayaran, master data) |
+| Perubahan skema | Tidak ada migration baru sejak Phase 2 |
+| Responsif landing page | 390/768/1440 px dilaporkan Steven Zega tanpa temuan; bukti visual belum ada di repo |
+| MySQL E2E | Belum diverifikasi ulang setelah PR #5–#8; uji browser Phase 5 sebelumnya memakai database SQLite sementara |
+
 ## 5. Yang Sedang Dikerjakan
 
-Landing page Part 2 sudah selesai di branch `phase/05-landing-extras` dan menunggu commit/push/PR
-oleh Steven Zega. Setelah PR tersebut di-merge oleh Benny, giliran QC: Jason mengerjakan checklist
-J1–J17 (admin/staff, REST API, MySQL, clone bersih) dan Steven (422024001) mengerjakan checklist
-S1–S16 (portal pelanggan, responsif, konsistensi UI), menunggu aba-aba Benny. Bug yang terbukti
-diperbaiki di branch `fix/<area>-<singkat>` masing-masing.
+Landing page (Part 1 dan 2) sudah di-merge ke `main` dan tidak ada branch kerja yang terbuka. Berikutnya
+QC: Jason mengerjakan checklist J1–J17 (admin/staff, REST API, MySQL, clone bersih) dan Steven
+(422024001) mengerjakan checklist S1–S16 (portal pelanggan, responsif, konsistensi UI), menunggu
+aba-aba Benny. Bug yang terbukti diperbaiki di branch `fix/<area>-<singkat>` masing-masing.
 
 ## 6. Langkah Berikutnya
 
-1. Steven Zega: commit, push `phase/05-landing-extras`, dan buka PR ke `main` (Benny me-merge dengan
-   merge commit, lalu menghapus branch).
-2. Setelah Part 2 di-merge: `git switch main; git pull`; baseline 128 test harus tetap lulus.
-3. Jason dan Steven (422024001): QC sesuai `docs/tasks/TASK_JASON.md` dan
-   `docs/tasks/TASK_STEVEN_422024001.md`, laporkan hasil checklist dan bug yang ditemukan.
+1. Benny: beri aba-aba QC kepada Jason dan Steven (422024001). Brief ada di
+   `docs/tasks/TASK_JASON.md` dan `docs/tasks/TASK_STEVEN_422024001.md`; baseline `main` = 128 test.
+2. Jason dan Steven (422024001): jalankan checklist, laporkan hasil dan bug yang ditemukan; bug yang
+   terbukti diperbaiki di branch `fix/<area>-<singkat>` lalu dibuka PR-nya.
+3. Setelah QC selesai: jalankan `php artisan test`, `vendor/bin/pint --test`, dan `npm run build`
+   sekali lagi di `main`.
 4. Sisa Phase 5: verifikasi/E2E MySQL, SQL dump, screenshot final di `docs/assets/`, laporan akhir
    8 bagian, slide/presentasi, dan finalisasi `CONTRIBUTION_LOG.md` berdasarkan `git log`.
 
@@ -208,14 +234,14 @@ diperbaiki di branch `fix/<area>-<singkat>` masing-masing.
 
 | Metrik | Target UAS | Rencana RentalGo | Status |
 |---|---:|---:|---|
-| Class OOP | ≥ 8 | 18 class + 1 interface + 6 enum | Tercapai |
+| Class OOP | ≥ 8 | 47 class di `app/` + 1 interface + 7 enum | Tercapai (dihitung 12 Des 2026) |
 | Inheritance | ≥ 2 | 2 (`Car`, `Motorcycle`) | Tercapai |
 | Static method | ≥ 1 | 2+ | Tercapai |
 | Tabel bisnis | ≥ 4 | 5 | Tercapai |
 | Fitur tambahan | ≥ 2 | 6 | Tercapai: chart, search, pagination, sorting, filter, upload gambar |
-| LOC | ≥ 1000 | Target ≥ 1000 | Belum dihitung final |
+| LOC | ≥ 1000 | 8.641 baris PHP/Blade di `app/`, `database/`, `routes/`, `resources/views/` | Tercapai (terukur 12 Des 2026; hitung ulang final di Phase 5) |
 | Entitas CRUD | ≥ 3 | Pelanggan, kendaraan, pembayaran (+ lifecycle rental) | 3 dari 3 selesai |
-| Test suite | Wajib berjalan | Unit + feature | 127 passed (649 assertions) di `main`; 128 passed (655 assertions) di `phase/05-landing-extras` |
+| Test suite | Wajib berjalan | Unit + feature | 128 passed (655 assertions) di `main` |
 
 ## 8. Pertanyaan Terbuka / Blockers
 
@@ -227,20 +253,26 @@ diperbaiki di branch `fix/<area>-<singkat>` masing-masing.
 | 4 | Tanggal/format presentasi | Phase 5 | Menunggu informasi |
 | 5 | Polish UI/UX dan tampilan tabel mobile | Kenyamanan demo | Landing page Part 1 & 2 selesai; QC responsif oleh Steven (422024001) menunggu aba-aba |
 | 6 | Finalisasi kontribusi | Penilaian individu | Log berbasis task/commit disiapkan; final di Phase 5 |
-| 7 | Review PR #1–#4 tidak tercatat di GitHub | Bukti review untuk penilaian individu | Selesai: aturan review dihapus (ADR-032); konfirmasi tim lewat WhatsApp |
+| 7 | Review PR #1–#8 tidak tercatat di GitHub | Bukti review untuk penilaian individu | Selesai: aturan review dihapus (ADR-032); konfirmasi tim lewat WhatsApp |
 | 8 | Commit `1fd5f7b` (dokumentasi) langsung ke `main` tanpa PR | Menyimpang dari aturan PR (ADR-014 hanya untuk Phase 0) | Keputusan tim: terima, atau buat PR susulan |
-| 9 | Urutan fase: PHASE_PLAN §6 mengizinkan paralel, AGENTS §6 mewajibkan prasyarat merged dulu | Dua aturan tidak sama | Keputusan tim: pilih satu aturan dan perbarui dokumen |
+| 9 | Urutan fase: PHASE_PLAN §6 dan AGENTS §6 | Dua aturan sempat tidak sama | Teks sudah selaras (keduanya mengizinkan fase paralel); ADR-032 masih berstatus `Proposed` menunggu persetujuan tim |
+| 10 | Verifikasi E2E MySQL setelah PR #5–#8 | Syarat UAS: aplikasi berjalan di MySQL saat demo | Belum dilakukan; uji Phase 5 sebelumnya memakai SQLite sementara |
+| 11 | Alamat surel footer (`halo@rentalgo.test`) masih placeholder | Tampilan publik | Ganti bila tim punya alamat resmi (ADR-036) |
+| 12 | Screenshot landing page tidak ada di repo | Dokumentasi/laporan | Ambil saat QC atau finalisasi dan simpan di `docs/assets/` |
 
-Tidak ada blocker teknis untuk review Phase 4.
+Tidak ada blocker teknis untuk QC.
 
 ## 9. Catatan Environment
 
-- PHP CLI 8.4.15; Laravel 13.44.1; Node 22.16.0.
+- PHP CLI 8.4.27 (`php -v`, 12 Desember 2026); Laravel 13.44.1; Node 22.16.0; npm 10.9.2; Vite 8.3.8.
 - Database aktif di `.env`: MySQL 8.4.7 WAMP, `127.0.0.1:3306`, database `rentalgo`, password kosong.
 - MySQL WAMP dijalankan manual dan perlu dinyalakan ulang setelah reboot.
 - `public/storage` symlink tersedia untuk gambar kendaraan.
-- PHP CLI menampilkan peringatan startup `ext/curl` yang diblokir kebijakan sistem; Artisan tetap berjalan.
-  Ini masalah environment lokal, bukan bug proyek.
+- Pada mesin Windows dengan kebijakan Application Control, PHP CLI dapat menampilkan peringatan startup
+  karena DLL ekstensi (mis. `php_curl.dll`, `php_pdo_mysql.dll`) diblokir; Artisan tetap berjalan, tetapi
+  jika `pdo_mysql` yang diblokir, koneksi MySQL gagal (test SQLite tetap lulus). Ini masalah environment
+  lokal, bukan bug proyek; periksa `php -m` sebelum E2E MySQL dan demo.
+- Font Plus Jakarta Sans dimuat dari fonts.bunny.net (butuh internet; tanpa koneksi browser memakai font sistem).
 - Ekstensi `intl` belum aktif; aplikasi memakai `number_format`, bukan `Number::format`.
 - Chart.js 4.6.2 terpasang melalui npm; `npm run build` menghasilkan aset di `public/build`.
 - SweetAlert2 11 terpasang melalui npm (ADR-035); setelah menarik perubahan ini jalankan `npm install` lalu restart `npm run dev`.

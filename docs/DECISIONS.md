@@ -39,9 +39,10 @@ manusia ditandai `Proposed`; keputusan yang sudah menjadi baseline proyek ditand
 | ADR-030 | Kolaborasi lintas fase dan kontribusi berbasis email commit Git | Accepted |
 | ADR-031 | Aturan transaksi rental, pembayaran 1:N, dan validasi overlap | Accepted (diimplementasikan Phase 4) |
 | ADR-032 | Aturan kolaborasi lebih fleksibel (tanpa aturan review; docs kecil ke main; fase paralel) | Proposed |
-| ADR-033 | Implementasi bonus: REST API, invoice PDF, notifikasi booking (polling) | Accepted (keputusan pemilik proyek) |
-| ADR-034 | Skema pembayaran booking pelanggan: bayar lunas atau DP | Accepted (keputusan pemilik proyek) |
-| ADR-035 | SweetAlert2 untuk pesan flash, dialog validasi, dan toast notifikasi | Accepted (permintaan pemilik proyek) |
+| ADR-033 | Implementasi bonus: REST API, invoice PDF, notifikasi booking (polling) | Accepted (keputusan pemilik proyek; merged PR #5) |
+| ADR-034 | Skema pembayaran booking pelanggan: bayar lunas atau DP | Accepted (keputusan pemilik proyek; merged PR #6) |
+| ADR-035 | SweetAlert2 untuk pesan flash, dialog validasi, dan toast notifikasi | Accepted (permintaan pemilik proyek; merged PR #6) |
+| ADR-036 | Landing page di `/`, katalog di `/catalog`, dan aset publik | Accepted (permintaan pemilik proyek; merged PR #7 dan #8) |
 
 ---
 
@@ -600,7 +601,7 @@ manual melalui `migrate:fresh --seed` dan smoke test browser.
 
 **Konsekuensi:** "Real-time" berarti near real-time (maksimal sekitar 5 detik). Status baca tidak dibagi antar perangkat atau operator. HTTP Basic hanya aman lewat HTTPS; demo lokal memakai HTTP. Ada satu dependency Composer baru (`dompdf/dompdf`).
 
-**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Implementasi ada di cabang `phase/05-integration` dan belum di-merge.
+**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Diimplementasikan dan merged ke `main` lewat PR #5 (`02d8967`).
 
 ## ADR-034 — Skema Pembayaran Booking Pelanggan: Bayar Lunas atau DP
 
@@ -617,7 +618,7 @@ manual melalui `migrate:fresh --seed` dan smoke test browser.
 
 **Konsekuensi:** Persentase DP diubah di satu tempat (`config/rental.php`). Pembayaran yang sudah dibuat tidak ikut berubah bila total rental diedit setelah booking; Admin/Staff dapat mengubah pembayaran `pending`. Tidak ada refund otomatis: DP yang sudah `paid` tidak dikembalikan sistem saat rental dibatalkan dan ditangani manual.
 
-**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Implementasi lokal di `phase/05-integration`, belum di-commit.
+**Status:** Accepted (keputusan pemilik proyek, 2026-12-02). Diimplementasikan dan merged ke `main` lewat PR #6 (`80ee924`; commit `413b5cd`).
 
 ## ADR-035 — SweetAlert2 untuk Pesan dan Notifikasi
 
@@ -635,4 +636,23 @@ manual melalui `migrate:fresh --seed` dan smoke test browser.
 
 **Konsekuensi:** Bundel JavaScript bertambah. Anggota tim harus menjalankan `npm install` dan me-restart `npm run dev` setelah menarik perubahan ini. Pesan flash tidak terlihat jika JavaScript dimatikan; aplikasi memang tidak dirancang untuk mode tanpa JavaScript.
 
-**Status:** Accepted (permintaan pemilik proyek, 2026-12-02). Implementasi lokal di `phase/05-integration`, belum di-commit.
+**Status:** Accepted (permintaan pemilik proyek, 2026-12-02). Diimplementasikan dan merged ke `main` lewat PR #6 (`80ee924`; commit `422730b`).
+
+## ADR-036 — Landing Page di `/`, Katalog di `/catalog`, dan Aset Publik
+
+**Konteks:** Halaman utama (`/`) sebelumnya langsung menampilkan katalog kendaraan. Pemilik proyek meminta landing page sebagai halaman utama portal pelanggan, dikerjakan dua tahap (Part 1: struktur dan tampilan; Part 2: tarif dan ketentuan) lalu di-QC anggota lain. Requirement UAS tidak berubah; yang berubah hanya tampilan dan URL portal publik.
+
+**Keputusan:**
+- `/` dilayani `PortalController@home` (route `home`) dan menampilkan landing page `portal/home.blade.php`: hero slideshow, langkah sewa (`#cara-sewa`), dan "Tarif dan ketentuan" (`#tarif`).
+- Katalog pindah ke `/catalog` (`portal.vehicles.index`), detail kendaraan ke `/catalog/{vehicle}` (`portal.vehicles.show`), dan booking ke `POST /catalog/{vehicle}/book` (`customer.rentals.store`). Route pelanggan lain (`/my-rentals`, `/my-profile`, `/customer/*`) tidak berubah.
+- Angka tarif dan ketentuan di landing page dan halaman detail kendaraan dibaca dari `config/rental.php` lewat satu method privat `PortalController::pricingConfig()` (`car_insurance_rate`, `motorcycle_weekly_discount_rate`, `motorcycle_weekly_min_days`, `late_fee_rate_per_day`, `dp_rate`). View tidak menulis angka tarif langsung.
+- Aset publik tanpa dependency baru: font Plus Jakarta Sans dimuat dari fonts.bunny.net lewat tag `<link>` di `layouts/public.blade.php` (token `font-public`, hanya untuk halaman publik/pelanggan; dashboard tetap `font-sans`); empat foto hero berlisensi bebas (Pexels/Unsplash License) disimpan lokal di `public/images/hero/` (lebar 1600 px, JPEG) dengan kredit di `public/images/hero/CREDITS.md`.
+- Slideshow hero memakai cross-fade CSS murni (`animate-hero-fade`, 4 foto × 6 detik) tanpa JavaScript. Animasi sengaja tanpa varian `motion-reduce` karena hanya mengubah opacity (tanpa gerakan) dan agar foto tetap berganti di mesin yang mematikan animasi sistem.
+- UI publik: header tiga kolom dengan menu akun pelanggan berupa dropdown ikon pengguna (Profil, Keluar), footer, komponen Blade baru `x-plate` dan `x-vehicle-card`, `x-button` dengan varian `outline` dan ukuran `lg`, serta panel `x-modal` yang dipusatkan.
+- UI operator: sidebar desktop yang diciutkan menjadi rel ikon 4,75 rem memakai CSS di `resources/css/app.css` dan atribut `data-sidebar-*` yang sudah ada; tidak ada JavaScript baru.
+
+**Alternatif:** Landing page di `/home` dan katalog tetap di `/` (tidak memutus tautan lama, tetapi halaman utama tetap berupa daftar kendaraan). Foto hero di-hotlink dari sumbernya (bergantung pada pihak ketiga). Font lewat paket npm (dependency baru).
+
+**Konsekuensi:** Tautan atau bookmark lama seperti `/?type=car` tidak lagi menampilkan katalog (gunakan `/catalog?type=car`); test dan view sudah disesuaikan. Font butuh koneksi internet; tanpa koneksi browser memakai font sistem. Alamat surel di footer (`halo@rentalgo.test`) masih placeholder karena domain `.test` tidak punya surel sungguhan; ganti bila tim punya alamat resmi. Animasi hero tetap berjalan meski pengguna meminta pengurangan gerakan; risikonya kecil karena hanya opacity yang berubah.
+
+**Status:** Accepted (permintaan pemilik proyek, 2026-12-11). Diimplementasikan dan merged ke `main` lewat PR #7 (`7173d88`, Part 1) dan PR #8 (`9e34398`, Part 2). QC oleh Jason dan Steven (422024001) belum dilakukan.

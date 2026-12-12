@@ -3,10 +3,11 @@
 Aplikasi web sistem informasi **rental kendaraan** yang dibangun dengan Laravel dan PHP OOP untuk
 UAS mata kuliah Pemrograman Berorientasi Objek (SI2WPO084), Program Studi Sistem Informasi.
 
-> **Status:** Phase 0–3 selesai dan sudah merged ke `main` (PR #1 `1b5caee`, PR #2 `c4847c2`,
-> PR #3 `9a738fb`). Phase 4 (transaksi rental dan CRUD pembayaran) sudah diimplementasikan dan
-> diverifikasi lokal dan sudah merged ke `main` (commit `448993f`, `9a6073d`, `ce5ae7d`;
-> 96 test lulus; MySQL + browser smoke test; 11 screenshot). PR #4 sudah di-merge ke `main` (`9bcdf98`).
+> **Status:** Phase 0–4 selesai dan sudah merged ke `main` (PR #1 `1b5caee`, PR #2 `c4847c2`,
+> PR #3 `9a738fb`, PR #4 `9bcdf98`). Phase 5 sedang berjalan: bonus (REST API, invoice PDF,
+> notifikasi booking), skema bayar lunas/DP, SweetAlert2, dan landing page publik sudah merged lewat
+> PR #5–#8 (PR #8 `9e34398`; 128 test lulus, 655 assertions). Tersisa di Phase 5: QC oleh Jason dan
+> Steven (422024001), verifikasi E2E MySQL, SQL dump, screenshot final, dan laporan akhir.
 
 ## Tentang Proyek
 
@@ -17,12 +18,14 @@ autentikasi sederhana, validasi, dan dokumentasi.
 
 ## Fitur
 
-Sudah tersedia (Phase 2–4):
+Sudah tersedia (Phase 2–5):
 
-- Portal pelanggan publik: katalog kendaraan (`/`), pencarian, filter tipe/status, sorting tarif, detail kendaraan, dan estimasi biaya otomatis.
-- Registrasi pelanggan publik (`/customer/register`), login, logout, session, serta pemisahan akses Admin, Staff (`operator`), dan Pelanggan (`customer`).
+- Landing page publik (`/`): hero slideshow, langkah sewa, serta bagian "Tarif dan ketentuan" yang angkanya dibaca dari `config/rental.php`.
+- Portal pelanggan publik: katalog kendaraan (`/catalog`), pencarian, filter tipe/status, sorting tarif, detail kendaraan, dan estimasi biaya otomatis.
+- Header publik dengan menu akun pelanggan (ikon pengguna berisi Profil dan Keluar) serta footer; komponen `x-plate` (plat nomor) dan `x-vehicle-card` (kartu kendaraan).
+- Registrasi pelanggan publik (`/customer/register`), login, logout, session, serta pemisahan akses operator (Admin dan Staff, guard `web`) dan Pelanggan (guard `customer`).
 - Booking mandiri pelanggan dengan pilihan bayar lunas atau DP (sisa dilunasi di tempat, lalu dikonfirmasi Admin/Staff), riwayat dan detail pesanan pribadi, pembatalan rental aktif pribadi, serta pengelolaan profil pelanggan.
-- Layout responsif operator (`app.blade.php`) dan layout publik/pelanggan (`public.blade.php`).
+- Layout responsif operator (`app.blade.php`; sidebar desktop dapat diciutkan menjadi rel ikon) dan layout publik/pelanggan (`public.blade.php`).
 - Dashboard Admin/Staff: ringkasan, grafik pendapatan enam bulan, komposisi status kendaraan, dan rental terbaru.
 - CRUD pelanggan: daftar dengan pencarian/sorting/pagination, tambah, edit, detail + riwayat rental, dan soft delete khusus Admin.
 - CRUD kendaraan: daftar dengan pencarian/filter tipe-status/sorting/pagination, tambah, edit, detail + riwayat rental, upload/ganti gambar, dan soft delete khusus Admin.
@@ -30,15 +33,16 @@ Sudah tersedia (Phase 2–4):
 - CRUD pembayaran: catat pembayaran (`pending`/`paid`) dengan validasi sisa tagihan, daftar dengan pencarian/filter status-metode/sorting/pagination, edit/hapus selama `pending`, detail, serta aksi tandai lunas/gagal via `PaymentService`.
 - Komponen Blade reusable dan halaman error 403 berbahasa Indonesia.
 
-Bonus (Phase 5, cabang `phase/05-integration`):
+Bonus (Phase 5, sudah merged lewat PR #5 dan #6):
 
 - REST API read-only: `GET /api/vehicles`, `/api/vehicles/{id}` (publik) dan `GET /api/rentals`, `/api/rentals/{id}` (HTTP Basic dengan akun Admin/Staff). Contoh: `curl http://127.0.0.1:8000/api/vehicles`.
 - Export invoice rental ke PDF: tombol "Unduh Invoice (PDF)" di halaman detail rental.
 - Notifikasi booking baru dari pelanggan di dashboard Admin/Staff: lonceng dengan dropdown riwayat booking terbaru (yang belum dibaca ditandai) dan toast yang hilang sendiri, polling tiap 5 detik.
-- Antarmuka dashboard: pesan sukses/error/validasi memakai SweetAlert2, dan sidebar dapat di-collapse ke kiri (pilihan diingat per browser).
+- Antarmuka dashboard: pesan sukses/error/validasi memakai SweetAlert2, dan sidebar desktop dapat diciutkan menjadi rel ikon (pilihan diingat per browser).
 
-Direncanakan (Phase 5):
+Direncanakan (sisa Phase 5):
 
+- QC oleh Jason (admin/staff, REST API, MySQL, clone bersih) dan Steven 422024001 (sisi pelanggan, responsif, konsistensi UI); perbaikan bug hanya jika ditemukan.
 - Integrasi E2E MySQL, SQL dump, screenshot final, dan laporan akhir.
 
 Fitur tambahan yang sudah tersedia: search, pagination, sorting, filter, upload gambar, dan dashboard
@@ -65,6 +69,7 @@ chart (UAS mewajibkan minimal dua).
 | Database test | SQLite in-memory |
 | Frontend | Blade, Tailwind CSS 4, Vite 8, Chart.js 4, SweetAlert2 11 |
 | PDF | Dompdf 3 (`dompdf/dompdf`) |
+| Aset publik | Font Plus Jakarta Sans (fonts.bunny.net) dan 4 foto hero dari Pexels/Unsplash (lisensi gratis pakai; kredit di [`public/images/hero/CREDITS.md`](public/images/hero/CREDITS.md)) |
 | Testing | PHPUnit 12 |
 | Code style | Laravel Pint |
 | Version control | Git + GitHub |
@@ -80,7 +85,9 @@ Tidak digunakan: Docker, Breeze/Jetstream, framework SPA.
 
 ## Instalasi
 
-Langkah berikut menjadi acuan setelah fondasi Phase 1 tersedia:
+Langkah berikut dijalankan setelah clone repository. Setelah `git pull`, jalankan ulang `composer install`
+dan `npm install` jika `composer.json` atau `package.json` berubah (Dompdf dipasang lewat Composer;
+Chart.js dan SweetAlert2 lewat npm):
 
 ```powershell
 composer install
@@ -123,6 +130,17 @@ Seeder membuat tiga akun lokal:
 | Staff | `staff@rentalgo.test` | `password` |
 | Pelanggan | `customer@rentalgo.test` | `password` |
 
+Alamat penting (setelah `php artisan serve`, basis `http://127.0.0.1:8000`):
+
+| Halaman | Alamat |
+|---|---|
+| Landing page | `/` |
+| Katalog kendaraan | `/catalog` |
+| Login dan registrasi pelanggan | `/customer/login`, `/customer/register` |
+| Login Admin/Staff | `/login` |
+| Dashboard Admin/Staff | `/dashboard` |
+| REST API read-only | `/api/vehicles`, `/api/rentals` (rental memakai HTTP Basic Admin/Staff) |
+
 Jalankan aplikasi:
 
 ```powershell
@@ -137,6 +155,8 @@ php artisan test
 ```
 
 ## Screenshot
+
+Screenshot berikut adalah halaman Admin/Staff dari Phase 2–4. Screenshot landing page dan portal pelanggan akan ditambahkan pada screenshot final Phase 5.
 
 | Halaman | Desktop | Mobile |
 |---|---|---|
@@ -162,15 +182,18 @@ php artisan test
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Keputusan teknis (ADR) |
 | [docs/PHASE_PLAN.md](docs/PHASE_PLAN.md) | Rencana fase dan pembagian tim |
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Status proyek terkini |
+| [docs/CONTRIBUTION_LOG.md](docs/CONTRIBUTION_LOG.md) | Catatan kontribusi per anggota berdasarkan commit |
 | [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md) | Konteks handoff untuk anggota/AI agent |
+| [docs/progress/](docs/progress/) | Laporan penyelesaian per fase |
+| [docs/tasks/](docs/tasks/) | Brief kerja per anggota (landing page Part 2 dan QC) |
 | [AGENTS.md](AGENTS.md) | Aturan kerja dan konvensi kode |
 
 Dokumen UAS asli ada di `docs/reference/` dan tidak diubah.
 
 ## Alur Kolaborasi
 
-- Phase 0 (dokumentasi) dikerjakan langsung di `main`.
-- Fase implementasi memakai branch `phase/XX-nama` dan pull request ke `main`.
+- Phase 0 (dokumentasi) dikerjakan langsung di `main`; perubahan dokumentasi kecil juga boleh langsung ke `main` (lihat `AGENTS.md`).
+- Fase implementasi memakai branch `phase/XX-nama` dan pull request ke `main`; perbaikan bug hasil QC memakai branch `fix/<area>-<singkat>`. Branch dihapus setelah merge.
 - Commit memakai Conventional Commits.
 - Setiap fase memperbarui laporan di `docs/progress/`, `PROJECT_STATUS.md`, `UAS_TRACEABILITY.md`,
   dan `CONTRIBUTION_LOG.md`.
@@ -182,10 +205,10 @@ Dokumen UAS asli ada di `docs/reference/` dan tidak diubah.
 
 | Nama | NIM | Email Git | Kontribusi Tercatat (`git log`) |
 |---|---|---|---|
-| Benny Anderson | 422024008 | `benanderson2nds@gmail.com` | Phase 0, Phase 1, merge PR#1 & PR#2 |
-| Steven Credentia Ivanemaga Zega | 422024020 | `steven.422024020@civitas.ukrida.ac.id` | Phase 2 |
-| Jason | 422024004 | `jason.422024004@civitas.ukrida.ac.id` | Phase 4 (PR #4) |
-| Steven | 422024001 | `steven.422024001@civitas.ukrida.ac.id` | Phase 3 |
+| Benny Anderson | 422024008 | `benanderson2nds@gmail.com` | Phase 0, Phase 1, merge PR #1–#8; Phase 5: REST API, invoice PDF, notifikasi booking, skema bayar lunas/DP, SweetAlert2, landing page Part 1 |
+| Steven Credentia Ivanemaga Zega | 422024020 | `steven.422024020@civitas.ukrida.ac.id` | Phase 2; Phase 5: landing page Part 2 (PR #8) |
+| Jason | 422024004 | `jason.422024004@civitas.ukrida.ac.id` | Phase 4 (PR #4); QC Phase 5 belum dimulai |
+| Steven | 422024001 | `steven.422024001@civitas.ukrida.ac.id` | Phase 3; QC Phase 5 belum dimulai |
 
 > **Catatan kontribusi:** Pembagian kerja **tidak dikunci per fase per orang**. Siapa saja boleh
 > mengerjakan task di fase mana pun selama commit memakai **email Git masing-masing**. Kolom

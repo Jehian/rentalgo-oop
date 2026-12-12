@@ -24,9 +24,14 @@ yang direncanakan, fase pengerjaan, dan metode verifikasi.
 > Status `Verified` tetap menunggu bukti review PR #4 dan verifikasi E2E Phase 5.
 >
 > **Pembaruan Phase 5 (2026-12-02):** Bonus REST API, export invoice PDF, dan notifikasi booking
-> (polling) sudah diimplementasikan di cabang `phase/05-integration` (belum di-merge): 109 test
-> lulus (551 assertions), Pint dan Vite build lulus, serta uji browser dengan database SQLite
-> sementara. Status bonus `Implemented`, bukan `Verified`. Keputusan di ADR-033.
+> (polling) diimplementasikan dan merged ke `main` lewat PR #5 (`02d8967`); skema bayar lunas/DP dan
+> antarmuka SweetAlert2 merged lewat PR #6 (`80ee924`). Status bonus `Implemented`, bukan `Verified`.
+> Keputusan di ADR-033, ADR-034, dan ADR-035.
+>
+> **Pembaruan Phase 5 (2026-12-12):** Landing page publik (`/` landing, katalog di `/catalog`) merged
+> lewat PR #7 (`7173d88`) dan PR #8 (`9e34398`); keputusan di ADR-036. Pada `main` (`9e34398`):
+> 128 test lulus (655 assertions). Tidak ada requirement yang dinaikkan ke `Verified`: QC oleh anggota
+> lain, E2E MySQL, dan verifikasi final belum dilakukan.
 
 ## 1. Legenda Status
 
@@ -59,7 +64,7 @@ yang direncanakan, fase pengerjaan, dan metode verifikasi.
 | UAS-OOP-09 | Exception handling minimal try-catch | §12.1 | `VehicleNotAvailableException`, `UnsupportedVehicleTypeException`; try-catch di factory/service | 1 | Unit test + review | Implemented |
 | UAS-ARC-01 | MVC sederhana | §12.1 | `routes/`, `app/Http/Controllers`, `app/Models`, `resources/views` | 2–4 | Review struktur + demo | Implemented |
 | UAS-ARC-02 | Modular programming | §12.1 | Route per modul, folder controller/request/view per modul | 2–4 | Review struktur | Implemented |
-| UAS-ARC-03 | Reusable component | §12.1 | 7 komponen Blade di `resources/views/components` | 2–4 | Review komponen + screenshot | Implemented |
+| UAS-ARC-03 | Reusable component | §12.1 | 10 komponen Blade di `resources/views/components` (`alert`, `button`, `card`, `flash`, `input`, `modal`, `pagination`, `plate`, `status-badge`, `vehicle-card`) | 2–5 | Review komponen + screenshot | Implemented |
 
 ## 3. Requirement Fitur
 
@@ -76,7 +81,7 @@ yang direncanakan, fase pengerjaan, dan metode verifikasi.
 | UAS-FEA-09 | Minimal 2 fitur tambahan | §6.8 | Chart dashboard, search, pagination, sorting, filter, upload gambar | 2–4 | Feature test + screenshot Phase 3 | Implemented |
 | UAS-FEA-10 | Daftar fitur tambahan yang dipilih | §6.8 | Lihat pemetaan fitur di PRD §6.8 | 2–4 | Review fitur + phase report | Implemented |
 | UAS-UI-01 | Bootstrap/Tailwind/admin template | §10 | Tailwind CSS 4 + layout Blade responsif | 2–4 | Review UI + screenshot | Implemented |
-| UAS-UI-02 | Responsive layout | NFR-01 | `resources/views/layouts`, Tailwind breakpoints | 2–4 | Screenshot desktop/mobile | Implemented |
+| UAS-UI-02 | Responsive layout | NFR-01 | `resources/views/layouts`, Tailwind breakpoints | 2–5 | Screenshot desktop/mobile (Phase 2–4); pass responsif landing page 390/768/1440 px dilaporkan Steven Zega (PR #8), bukti visual belum ada di `docs/assets/` | Implemented |
 | UAS-UI-03 | Form validation sederhana | FR-VAL-01, NFR-03 | Auth, pelanggan, kendaraan, rental, dan pembayaran memakai Form Request + error dekat field | 2–4 | `AuthTest`, `CustomerCrudTest`, `VehicleCrudTest`, `RentalCrudTest`, `PaymentCrudTest` | Implemented |
 | UAS-UML-01 | Use case diagram | §11, ARCHITECTURE §7 | `docs/ARCHITECTURE.md` | 0 | Review dokumen | Documented |
 | UAS-UML-02 | Class diagram | §11, ARCHITECTURE §6 | `docs/ARCHITECTURE.md` | 0 | Review dokumen | Documented |
@@ -109,7 +114,7 @@ Pemetaan dokumentasi UAS:
 
 | ID | Requirement | PRD | Implementasi (Rencana) | Fase | Verifikasi | Status |
 |---|---|---|---|---|---|---|
-| UAS-INT-01 | Minimal 1000 LOC | NFR-09 | Kode proyek di `app/`, `database/`, `routes/`, `resources/views/` | 1–5 | Hitung LOC di Phase 5 | Planned |
+| UAS-INT-01 | Minimal 1000 LOC | NFR-09 | Kode proyek di `app/`, `database/`, `routes/`, `resources/views/` | 1–5 | Terukur 12 Des 2026: 8.641 baris PHP/Blade (`wc -l` pada keempat folder, tanpa `welcome.blade.php`; termasuk baris kosong dan komentar); hitung ulang final di Phase 5 | Implemented |
 | UAS-INT-02 | Minimal 8 class | UAS-OOP-01 | Sama dengan UAS-OOP-01 | 1 | Hitung class | Implemented |
 | UAS-INT-03 | Minimal 4 tabel | §8, DATABASE_SCHEMA | 5 tabel: users, customers, vehicles, rentals, payments | 1 | Migrasi + `SHOW TABLES` | Implemented |
 | UAS-INT-04 | Authentication sederhana | FR-AUTH-01–03 | Modul auth Phase 2 | 2 | 9 feature test auth | Implemented |
@@ -166,12 +171,12 @@ Pemetaan dokumentasi UAS:
 | Umum + OOP + Arsitektur | 16 | 0 | 0 | 0 | 1 | 15 | 0 | 0 |
 | Fitur + UI + UML | 16 | 3 | 0 | 0 | 0 | 13 | 0 | 0 |
 | Deliverables | 5 | 1 | 1 | 3 | 0 | 0 | 0 | 0 |
-| Intermediate | 7 | 0 | 0 | 1 | 0 | 6 | 0 | 0 |
+| Intermediate | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
 | Penilaian | 6 | 0 | 1 | 2 | 3 | 0 | 0 | 0 |
 | Bonus | 6 | 0 | 0 | 1 | 1 | 3 | 0 | 1 |
 | Pengurangan nilai | 6 | 0 | 1 | 5 | 0 | 0 | 0 | 0 |
 | Penilaian individu | 4 | 0 | 0 | 2 | 2 | 0 | 0 | 0 |
-| **Total** | **66** | **4** | **3** | **14** | **7** | **37** | **0** | **1** |
+| **Total** | **66** | **4** | **3** | **13** | **7** | **38** | **0** | **1** |
 
 Catatan: beberapa baris dokumentasi berstatus `Documented / Planned` karena dokumen sudah ada,
 tetapi laporan akhir dan screenshot baru dibuat pada Phase 5. UAS-ASM-06 dan UAS-IND-01 menjadi

@@ -28,7 +28,7 @@ dan setiap anggota memiliki bukti kontribusi yang dapat dinilai.
 | 2 | Auth, Layout & Dashboard | Steven Zega (`steven.422024020@civitas.ukrida.ac.id`), merge Benny | `phase/02-auth-dashboard` | Merged (PR #2, `c4847c2`) |
 | 3 | Master Data CRUD | Steven (`steven.422024001@civitas.ukrida.ac.id`) | `phase/03-master-data` | Merged (PR #3, `9a738fb`) |
 | 4 | Rental & Payment Workflow | Jason (`jason.422024004@civitas.ukrida.ac.id`) | `phase/04-rental-payment` | Merged (PR #4, `9bcdf98`) |
-| 5 | Integration, Testing & Delivery | Semua anggota (commit dengan email Git masing-masing) | `phase/05-integration` | Belum dimulai |
+| 5 | Integration, Testing & Delivery | Semua anggota (commit dengan email Git masing-masing) | `phase/05-integration`, `phase/05-landing-page`, `phase/05-landing-extras` (semua merged dan dihapus); QC: `fix/<area>-<singkat>` | Sedang berjalan: PR #5–#8 merged; QC dan deliverable akhir belum |
 
 ## 3. Detail Fase
 
@@ -251,8 +251,9 @@ dan setiap anggota memiliki bukti kontribusi yang dapat dinilai.
 ### Phase 5 — Integration, Testing & Delivery
 
 **Koordinator:** Semua anggota
-**Branch:** `phase/05-integration`
+**Branch:** `phase/05-integration` (PR #5 dan #6), `phase/05-landing-page` (PR #7), `phase/05-landing-extras` (PR #8); semuanya sudah merged dan dihapus. Perbaikan bug hasil QC: `fix/<area>-<singkat>`.
 **Dependensi:** Phase 2, 3, 4 selesai
+**Status (12 Desember 2026):** PR #5–#8 merged (merge terakhir `9e34398`); 128 test lulus (655 assertions). Belum dilakukan: QC, verifikasi E2E MySQL, SQL dump, screenshot final, laporan akhir, dan presentasi.
 
 **Scope:**
 
@@ -262,12 +263,16 @@ dan setiap anggota memiliki bukti kontribusi yang dapat dinilai.
 - Screenshot desktop/mobile.
 - Laporan akhir sesuai 8 bagian dokumentasi UAS.
 - Slide presentasi dan pembagian materi.
-- Implementasi bonus (sudah dikerjakan di cabang `phase/05-integration`, lihat ADR-033):
+- Implementasi bonus (sudah merged lewat PR #5, lihat ADR-033):
   - REST API read-only: `GET /api/vehicles`, `GET /api/vehicles/{vehicle}`,
     `GET /api/rentals`, `GET /api/rentals/{rental}`.
   - Export PDF: invoice rental (laporan rental tidak dibuat).
   - Notifikasi booking baru untuk Admin/Staff (polling 5 detik).
   - Commit rapi dan aktif.
+- Perluasan atas permintaan pemilik proyek (sudah merged):
+  - Skema pembayaran booking bayar lunas/DP (ADR-034) dan SweetAlert2 untuk pesan/toast (ADR-035), PR #6.
+  - Landing page publik: `/` menjadi landing page dan katalog pindah ke `/catalog` (ADR-036). Part 1 (Benny, PR #7); Part 2 — bagian "Tarif dan ketentuan" dan test (Steven Zega, PR #8).
+- QC setelah landing page selesai: Jason (admin/staff, REST API, MySQL, clone bersih) dan Steven 422024001 (sisi pelanggan, responsif, konsistensi UI). Bug diperbaiki di branch `fix/<area>-<singkat>` hanya jika ditemukan; brief ada di `docs/tasks/`.
 - Verifikasi traceability, LOC ≥1000, class ≥8, tabel ≥4, fitur tambahan ≥2.
 - Rekonsiliasi contribution log berbasis task/commit dengan `git log`, phase report, PR, dan reviewer;
   pastikan semua anggota mengerjakan deliverable akhir.
@@ -294,7 +299,7 @@ dan setiap anggota memiliki bukti kontribusi yang dapat dinilai.
 | `app/Services/PaymentService.php` | Phase 4 | Logika pembayaran |
 | `app/Services/DashboardService.php` | Phase 2 | Statistik dashboard |
 | `app/Services/VehicleImageService.php` | Phase 3 | Upload & hapus gambar kendaraan |
-| Auth, layout, dashboard, portal pelanggan | Phase 2 | Layout dipakai lintas modul |
+| Auth, layout, dashboard, portal pelanggan | Phase 2 (landing page dan perapian UI: Phase 5) | Layout dipakai lintas modul |
 | Pelanggan & kendaraan (admin CRUD) | Phase 3 | Master data |
 | Rental & pembayaran (admin CRUD) | Phase 4 | Transaksi rental & pembayaran |
 | `routes/web.php` | Lintas fase | Include route modul |
@@ -328,8 +333,13 @@ main
 ├── phase/02-auth-dashboard    (Anggota 2)
 ├── phase/03-master-data       (Anggota 3)
 ├── phase/04-rental-payment    (Anggota 4)
-└── phase/05-integration       (Semua)
+├── phase/05-integration       (Semua; PR #5 dan #6)
+├── phase/05-landing-page      (Benny; PR #7)
+├── phase/05-landing-extras    (Steven Zega; PR #8)
+└── fix/<area>-<singkat>       (QC; hanya jika ada bug)
 ```
+
+Semua branch `phase/*` di atas sudah merged ke `main` dan dihapus dari GitHub (per 12 Desember 2026).
 
 Ketentuan:
 

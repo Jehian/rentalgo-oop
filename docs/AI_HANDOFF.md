@@ -26,27 +26,29 @@ dokumen UAS menang; perbaiki dokumen proyek melalui PR.
 |---|---|
 | Repository | `https://github.com/Jehian/rentalgo-oop` |
 | Branch dokumentasi | `main` |
-| Commit terakhir | `main`: merge PR #7 `7173d88` (PR #5 `02d8967` dan PR #6 `80ee924` juga sudah merged) |
+| Merge terakhir | `main`: PR #8 `9e34398` (PR #5 `02d8967`, PR #6 `80ee924`, dan PR #7 `7173d88` juga sudah merged) |
+| Branch | Hanya `main`; semua branch `phase/05-*` sudah merged dan dihapus dari GitHub |
 | Framework | Laravel 13.44.1 |
-| PHP CLI | 8.4.15 (minimum 8.3) |
-| Node/npm | 22.16.0 / npm terpasang |
+| PHP CLI | 8.4.27 (minimum 8.3) |
+| Node/npm | 22.16.0 / 10.9.2 |
 | Database lokal | MySQL 8.4.7 WAMP, `127.0.0.1:3306`, database `rentalgo` |
-| Implementasi aplikasi | Phase 1–4 merged; Phase 5 sebagian: bonus REST API, invoice PDF, notifikasi booking, skema bayar lunas/DP, SweetAlert2, sidebar collapse, dan landing page Part 1 merged; landing page Part 2 di `phase/05-landing-extras` |
-| Migration bisnis | 5 tabel + role + auth kolom `customers` + `rentals.user_id` nullable |
+| Implementasi aplikasi | Phase 1–4 merged; Phase 5 sebagian: bonus REST API, invoice PDF, notifikasi booking, skema bayar lunas/DP, SweetAlert2, sidebar collapse/rel ikon, dan landing page (Part 1 dan 2) merged; QC belum dimulai |
+| Migration bisnis | 5 tabel + role + auth kolom `customers` + `rentals.user_id` nullable (tidak ada migration baru sejak Phase 2) |
 | Model/controller/service/view | Model/service/auth/dashboard/portal pelanggan/master data/rental/payment/API/invoice/landing tersedia |
-| Test | 127 lulus (649 assertions) di `main`; 128 lulus (655 assertions) di `phase/05-landing-extras` |
+| Test | 128 lulus (655 assertions) di `main` |
 | Docker | Tidak digunakan |
 
 Phase 0–4 sudah selesai dan digabung ke `main` (PR #1–#4). Phase 5 berjalan: PR #5 (`02d8967`)
 menambah REST API read-only, invoice PDF, dan notifikasi booking; PR #6 (`80ee924`) menambah skema
-bayar lunas/DP, SweetAlert2, dan sidebar collapse; PR #7 (`7173d88`) mengubah `/` menjadi landing page
-dan memindahkan katalog ke `/catalog`. Baseline `main` = 127 test lulus (649 assertions).
+bayar lunas/DP, SweetAlert2, dan sidebar collapse; PR #7 (`7173d88`) mengubah `/` menjadi landing page,
+memindahkan katalog ke `/catalog`, dan menjadikan sidebar admin yang diciutkan berupa rel ikon; PR #8
+(`9e34398`) menambah bagian "Tarif dan ketentuan" (angka dari `config/rental.php`), refactor
+`pricingConfig`, dan test config-driven (Steven Zega). Baseline `main` = 128 test lulus (655
+assertions), Pint dan `npm run build` lulus (diperiksa 12 Desember 2026).
 
-Landing page Part 2 (bagian "Tarif dan ketentuan" dari `config/rental.php`, refactor `pricingConfig`,
-test config-driven, pass responsif/aksesibilitas) sudah dikerjakan Steven Zega di branch
-`phase/05-landing-extras`: 128 test lulus (655 assertions), Pint dan Vite build lulus. Setelah Part 2
-di-merge, Jason dan Steven (422024001) melakukan QC sesuai `docs/tasks/`; detail urutan kerja ada di
-`docs/tasks/TASK_STEVEN_ZEGA.md`, `TASK_JASON.md`, dan `TASK_STEVEN_422024001.md`.
+Berikutnya QC oleh Jason dan Steven (422024001) sesuai `docs/tasks/TASK_JASON.md` dan
+`docs/tasks/TASK_STEVEN_422024001.md` (menunggu aba-aba Benny). `docs/tasks/TASK_STEVEN_ZEGA.md`
+sudah selesai (PR #8). Keputusan landing page ada di ADR-036.
 
 ## 3. Kontrak Phase 1 (Tersedia di Main)
 
@@ -100,7 +102,7 @@ logika availability/pricing di controller.
 
 ### 3.5 Konfigurasi
 
-`config/rental.php` direncanakan berisi:
+`config/rental.php` berisi:
 
 ```php
 return [
@@ -110,6 +112,7 @@ return [
     'motorcycle_weekly_discount_rate' => 0.10,
     'motorcycle_weekly_min_days' => 7,
     'late_fee_rate_per_day' => 0.50,
+    'dp_rate' => 0.30, // Phase 5: DP booking pelanggan (ADR-034)
     'image_disk' => 'public',
     'image_folder' => 'vehicles',
     'code_prefixes' => ['rental' => 'RNT', 'payment' => 'PAY'],
@@ -157,7 +160,7 @@ File route modul:
 - Custom auth operator (`AuthController`, `LoginRequest`, `web` guard) dan auth pelanggan terpisah (`CustomerAuthController`, `CustomerLoginRequest`, `CustomerRegisterRequest`, `customer` guard).
 - Middleware `auth:web`, `auth:customer`, dan `EnsureUserIsAdmin`.
 - Layout utama (`app.blade.php`), guest, dan layout publik/pelanggan (`public.blade.php`) + komponen Blade reusable.
-- Portal pelanggan publik: `PortalController`, `CustomerRentalController`, `CustomerProfileController`, katalog kendaraan (`/`), detail & estimasi tarif, booking mandiri, riwayat rental, profil.
+- Portal pelanggan publik: `PortalController`, `CustomerRentalController`, `CustomerProfileController`, katalog kendaraan (kini di `/catalog`; `/` adalah landing page sejak Phase 5), detail & estimasi tarif, booking mandiri, riwayat rental, profil.
 - `DashboardService`, `DashboardController`, dashboard cards/chart.
 - Chart.js via npm.
 - Feature test auth/registrasi/isolasi guard/dashboard/portal pelanggan.
@@ -230,7 +233,7 @@ screenshot Phase 4 selesai. PR #4 sudah di-merge ke `main`.
 - Bonus REST API, invoice PDF, dan notifikasi booking (polling) sudah **merged** lewat PR #5 (ADR-033).
 - Skema bayar lunas/DP sudah merged lewat PR #6 (ADR-034).
 - Antarmuka dashboard: pesan flash/validasi dan toast memakai SweetAlert2 lewat `x-flash` (ADR-035), lonceng punya dropdown riwayat booking, sidebar dapat di-collapse (atribut `data-sidebar-collapsed` + `localStorage`) — semua merged di PR #6. Setelah menarik perubahan ini jalankan `npm install`; setelah PR #5 jalankan `composer install` agar Dompdf tersedia.
-- Landing page Part 1 merged lewat PR #7; Part 2 ada di `phase/05-landing-extras` dan menunggu PR/merge sebelum QC dimulai.
+- Landing page merged lewat PR #7 (Part 1: `/` landing, katalog di `/catalog`, hero slideshow, header/footer, sidebar admin rel ikon) dan PR #8 (Part 2: "Tarif dan ketentuan" dari `config/rental.php`); keputusan di ADR-036. QC oleh Jason dan Steven (422024001) belum dimulai.
 - Perbarui contribution log.
 
 ## 5. Environment dan Perintah
@@ -300,16 +303,18 @@ git switch -c phase/04-rental-payment
 ```
 
 Branch Phase 3 (`phase/03-master-data`) sudah merged ke `main` melalui PR #3 (`9a738fb`).
-Phase 4 sudah di-merge ke `main`. Phase 5 sebagian: `phase/05-integration` (PR #5/#6) dan
-`phase/05-landing-page` (PR #7) sudah merged. Branch kerja saat ini adalah
-`phase/05-landing-extras` (landing page Part 2); setelah di-merge, QC memakai branch
-`fix/<area>-<singkat>` yang dibuat dari `main` terbaru.
+Phase 4 sudah di-merge ke `main`. Semua branch Phase 5 (`phase/05-integration`, PR #5/#6;
+`phase/05-landing-page`, PR #7; `phase/05-landing-extras`, PR #8) sudah merged dan dihapus dari
+GitHub; saat ini hanya `main` yang ada. QC memakai branch `fix/<area>-<singkat>` yang dibuat dari
+`main` terbaru (`git switch main; git pull`) dan hanya dibuat jika ada bug.
 
 ## 6. Gotcha Environment
 
-1. **PHP `ext/curl` warning** — pada mesin ini PHP CLI menampilkan peringatan startup karena
-   `php_curl.dll` diblokir Application Control. Artisan tetap berjalan. Jangan menganggapnya bug kode;
-   catat di troubleshooting laporan jika muncul saat demo.
+1. **Peringatan startup PHP (ekstensi diblokir)** — pada mesin Windows dengan Application Control, PHP
+   CLI dapat menampilkan peringatan startup karena DLL ekstensi (mis. `php_curl.dll` atau
+   `php_pdo_mysql.dll`) diblokir. Artisan tetap berjalan, tetapi jika `pdo_mysql` yang diblokir maka
+   koneksi MySQL gagal (test SQLite tetap lulus). Jangan menganggapnya bug kode; cek `php -m` sebelum
+   E2E MySQL dan demo, dan catat di troubleshooting laporan jika muncul.
 2. **MySQL WAMP** — MySQL harus berjalan sebelum migrasi. Environment aktif memakai MySQL 8.4.7
    WAMP di `127.0.0.1:3306` (bukan MariaDB).
 3. **SQLite vs MySQL** — test memakai SQLite in-memory; demo memakai MySQL. Hindari SQL manual yang
@@ -355,7 +360,7 @@ Aturan lengkap di `AGENTS.md`. Ringkasan:
 
 ## 9. Pertanyaan Terbuka
 
-1. PR #4–#7 sudah di-merge ke `main`; aturan review dihapus (ADR-032), konfirmasi tim lewat WhatsApp. Belum ada catatan review di repo.
+1. PR #4–#8 sudah di-merge ke `main`; aturan review dihapus (ADR-032, masih `Proposed`), konfirmasi tim lewat WhatsApp. Belum ada catatan review di repo.
 2. Format final UML (Mermaid/PNG).
 3. Jadwal presentasi.
 

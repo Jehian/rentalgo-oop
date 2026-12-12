@@ -1,7 +1,7 @@
 # Arsitektur RentalGo
 
-Dokumen ini menjelaskan arsitektur aplikasi yang **direncanakan**. Tidak ada class, migration,
-controller, service, atau view yang dibuat pada Phase 0.
+Dokumen ini menjelaskan arsitektur RentalGo. Rancangan dibuat pada Phase 0 dan diperbarui mengikuti
+implementasi; struktur di §3 mencerminkan kode di `main` sampai Phase 5 (PR #8, `9e34398`).
 
 ## 1. Tujuan dan Prinsip
 
@@ -37,7 +37,7 @@ flowchart TB
 | Persistence | Eloquent models, migrations, factories, seeders | Pemetaan database dan relasi |
 | Cross-cutting | `config/rental.php`, provider, middleware role | Konfigurasi dan kebijakan lintas layer |
 
-## 3. Struktur Direktori Rencana
+## 3. Struktur Direktori
 
 ```text
 app/
@@ -67,7 +67,7 @@ app/
 │   │   ├── Customer/CustomerProfileController.php # Phase 2 (profil pelanggan)
 │   │   ├── Customer/CustomerRentalController.php  # Phase 2 (booking & riwayat pelanggan)
 │   │   ├── DashboardController.php      # Phase 2 (Admin/Staff)
-│   │   ├── PortalController.php         # Phase 2 (katalog publik)
+│   │   ├── PortalController.php         # Phase 2 (katalog publik); Phase 5 (landing page, pricingConfig)
 │   │   ├── CustomerController.php       # Phase 3
 │   │   ├── VehicleController.php        # Phase 3
 │   │   ├── RentalController.php         # Phase 4
@@ -117,27 +117,31 @@ database/
 routes/
 ├── web.php                              # Phase 1/2 (include route modul)
 ├── auth.php                             # Phase 2
-├── customer.php                         # Phase 2 (portal pelanggan & katalog publik)
+├── customer.php                         # Phase 2 (portal pelanggan & katalog); Phase 5 (`/` landing, `/catalog` katalog)
 ├── dashboard.php                        # Phase 2
 ├── master.php                           # Phase 3
 ├── rental.php                           # Phase 4 (+ invoice PDF dan notifikasi, Phase 5)
 └── api.php                              # Phase 5 (bonus REST API)
 
 resources/views/
-├── layouts/app.blade.php                # Phase 2 (Admin/Staff)
-├── layouts/public.blade.php             # Phase 2 (Publik & Pelanggan)
-├── components/                          # Phase 2
+├── layouts/app.blade.php                # Phase 2 (Admin/Staff); sidebar rel ikon (Phase 5)
+├── layouts/public.blade.php             # Phase 2 (Publik & Pelanggan); header, menu akun, footer (Phase 5)
+├── components/                          # Phase 2; x-flash, x-plate, x-vehicle-card (Phase 5)
 ├── auth/                                # Phase 2
 ├── dashboard/                           # Phase 2
-├── portal/                              # Phase 2 (katalog & detail kendaraan publik)
+├── portal/                              # Phase 2 (katalog & detail); home.blade.php = landing page (Phase 5)
 ├── customer/                            # Phase 2 (riwayat rental & profil pelanggan)
 ├── customers/                           # Phase 3
 ├── vehicles/                            # Phase 3
-├── rentals/                             # Phase 4
+├── rentals/                             # Phase 4 (+ invoice PDF, Phase 5)
 └── payments/                            # Phase 4
+
+public/
+└── images/hero/                         # Phase 5 (4 foto slideshow + CREDITS.md)
 ```
 
-Catatan: file di atas adalah **rencana**. Phase 0 tidak membuat file aplikasi.
+Catatan: struktur di atas mencerminkan file di `main` sampai Phase 5 (PR #8). Komentar `Phase N`
+menunjukkan fase yang pertama kali membuat file; perubahan fase berikutnya ditulis di sampingnya.
 
 ## 4. Alur Request — Membuat Rental
 
@@ -424,8 +428,10 @@ Perbedaan hak akses:
 
 ## 8. Arsitektur UI
 
-- Layout utama: `resources/views/layouts/app.blade.php` (sidebar/navbar responsif). Di desktop sidebar dapat di-collapse ke kiri (pilihan disimpan di `localStorage`); di mobile berupa drawer.
-- Komponen reusable: `x-alert`, `x-button`, `x-card`, `x-flash`, `x-input`, `x-modal`, `x-pagination`, `x-status-badge`.
+- Layout operator: `resources/views/layouts/app.blade.php` (sidebar/navbar responsif). Di desktop (≥1024 px) sidebar dapat diciutkan menjadi rel ikon selebar 4,75 rem: hanya ikon menu yang terlihat dan label (`data-sidebar-label`) disembunyikan lewat CSS di `resources/css/app.css`; pilihan disimpan di `localStorage` dan atribut `data-sidebar-collapsed` pada `<html>`. Di mobile sidebar berupa drawer.
+- Layout publik/pelanggan: `resources/views/layouts/public.blade.php` — header tiga kolom, menu akun pelanggan berupa dropdown ikon pengguna (Profil, Keluar), footer, dan font Plus Jakarta Sans dari fonts.bunny.net.
+- Landing page (`/`, `portal/home.blade.php`): hero slideshow cross-fade murni CSS dengan 4 foto lokal di `public/images/hero/`, langkah sewa, serta "Tarif dan ketentuan" yang angkanya diambil dari `PortalController::pricingConfig()` (sumber `config/rental.php`) sehingga tampilan selalu mengikuti konfigurasi (ADR-036).
+- Komponen reusable: `x-alert`, `x-button` (varian `outline`, ukuran `lg`), `x-card`, `x-flash`, `x-input`, `x-modal`, `x-pagination`, `x-plate` (plat nomor), `x-status-badge`, `x-vehicle-card`.
 - Tailwind CSS 4 melalui Vite.
 - Chart.js ditambahkan pada Phase 2 untuk grafik dashboard; SweetAlert2 pada Phase 5 untuk dialog dan toast (ADR-035).
 - Semua label UI berbahasa Indonesia.
@@ -475,7 +481,7 @@ Hal-hal berikut sengaja **tidak** digunakan agar proyek tetap dapat dipahami dan
 
 | Requirement | Implementasi Rencana | Bukti |
 |---|---|---|
-| UAS-OOP-01 ≥8 class | 16 class + 1 interface + 6 enum | Class diagram + hitung class |
+| UAS-OOP-01 ≥8 class | 47 class di `app/` + 1 interface + 7 enum (dihitung 12 Des 2026); inti OOP: 4 domain, 2 exception, 5 model, 5 service, 1 support | Class diagram + hitung class |
 | UAS-OOP-02 Encapsulation | Private/protected domain property, getter, `#[Fillable]`/`#[Hidden]`, private service dependency | Code review |
 | UAS-OOP-03 ≥2 inheritance | `Car extends Vehicle`, `Motorcycle extends Vehicle` | Unit test + diagram |
 | UAS-OOP-04 Polymorphism | Override `calculateRentalCost()`; service menerima `Vehicle` | Unit test polimorfik |

@@ -21,7 +21,7 @@ Direktori ini menyimpan laporan penyelesaian setiap fase.
 | Phase 2 | [`phase-02-auth-dashboard.md`](phase-02-auth-dashboard.md) | Merged (PR #2) |
 | Phase 3 | [`phase-03-master-data.md`](phase-03-master-data.md) | Merged (PR #3, `9a738fb`) |
 | Phase 4 | [`phase-04-rental-payment.md`](phase-04-rental-payment.md) | Merged (PR #4, `9bcdf98`) |
-| Phase 5 | `phase-05-integration.md` | Belum dibuat |
+| Phase 5 | `phase-05-integration.md` | Belum dibuat (Phase 5 masih berjalan; status sementara ada di `docs/PROJECT_STATUS.md` §4.8–4.9) |
 
 Catatan: dokumen Phase 0 bukan laporan penyelesaian implementasi; Phase 0 hanya dokumentasi.
 Laporan fase implementasi baru dibuat setelah fase tersebut dikerjakan. Kontribusi tidak dikunci

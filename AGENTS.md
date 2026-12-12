@@ -65,6 +65,11 @@ Jika terjadi konflik, dokumen UAS menang. Jangan mengarang requirement baru; cat
   assertions). MySQL `migrate:fresh --seed`, smoke test browser, dan 11 screenshot sudah selesai.
   PR #4 (https://github.com/Jehian/rentalgo-oop/pull/4) sudah di-merge ke `main` (merge commit `9bcdf98`).
 - Transaksi rental dan pembayaran sudah tersedia di `main` (sejak `9bcdf98`).
+- Phase 5 (berjalan): PR #5 (`02d8967`, REST API read-only, invoice PDF, notifikasi booking), PR #6
+  (`80ee924`, skema bayar lunas/DP, SweetAlert2, sidebar collapse), PR #7 (`7173d88`, landing page
+  Part 1: `/` landing, katalog di `/catalog`), dan PR #8 (`9e34398`, landing page Part 2) sudah merged
+  ke `main`. Pada merge PR #8: 128 test lulus (655 assertions). Branch `phase/05-*` sudah dihapus.
+  Berikutnya QC oleh Jason dan Steven (422024001) sesuai `docs/tasks/`; laporan fase Phase 5 belum ada.
 
 ## 6. Branching
 
@@ -75,7 +80,7 @@ Jika terjadi konflik, dokumen UAS menang. Jangan mengarang requirement baru; cat
 | Phase 2 | `phase/02-auth-dashboard` |
 | Phase 3 | `phase/03-master-data` |
 | Phase 4 | `phase/04-rental-payment` |
-| Phase 5 | `phase/05-integration` |
+| Phase 5 | `phase/05-integration`, `phase/05-landing-page`, `phase/05-landing-extras` (semua sudah merged); perbaikan hasil QC: `fix/<area>-<singkat>` |
 
 Ketentuan:
 

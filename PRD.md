@@ -9,10 +9,10 @@
 | Dosen | Cynthia Hayat |
 | Semester | 2025/2026 |
 | Repository | https://github.com/Jehian/rentalgo-oop |
-| Branch dokumentasi | `main` (Phase 0); implementasi aktif di branch per fase |
-| Versi Dokumen | 1.3 — Phase 0 + status Phase 1–4 |
-| Status | Phase 0–3 merged ke `main`; Phase 4 merged ke `main` (PR #4, `9bcdf98`) |
-| Terakhir Diperbarui | 26 November 2026 |
+| Branch dokumentasi | `main` (Phase 0); implementasi memakai branch per fase yang dihapus setelah merge |
+| Versi Dokumen | 1.4 — Phase 0 + status Phase 1–5 (berjalan) |
+| Status | Phase 0–4 merged ke `main`; Phase 5 berjalan: PR #5–#8 merged (`9e34398`), QC dan deliverable akhir belum selesai |
+| Terakhir Diperbarui | 12 Desember 2026 |
 
 > Dokumen ini adalah sumber kebutuhan produk. Sumber kebenaran utama tetap dokumen UAS resmi di
 > `docs/reference/`. Setiap keputusan teknis yang tidak diatur UAS dicatat di `docs/DECISIONS.md`.
@@ -197,7 +197,7 @@ UAS mewajibkan minimal **dua** fitur tambahan. RentalGo menargetkan enam:
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-PORTAL-01 | Halaman utama (`/`) menampilkan landing page dan katalog kendaraan publik dengan pencarian, filter tipe/ketersediaan, pengurutan harga, dan pagination. | M |
+| FR-PORTAL-01 | Halaman utama (`/`) adalah landing page: hero, langkah sewa, serta tarif dan ketentuan yang angkanya dibaca dari `config/rental.php`. Katalog kendaraan publik ada di `/catalog` dengan pencarian, filter tipe/ketersediaan, pengurutan harga, dan pagination (ADR-036). | M |
 | FR-PORTAL-02 | Halaman detail kendaraan publik menampilkan spesifikasi, status ketersediaan, aturan tarif mobil/motor, dan estimasi biaya sewa. | M |
 | FR-PORTAL-03 | Pelanggan yang login dapat membuat booking rental mandiri pada kendaraan tersedia melalui `RentalService`, wajib memilih skema pembayaran (bayar lunas atau DP, sisa dilunasi di tempat) dan metode pembayaran pertama; pembayaran dibuat berstatus pending dan dikonfirmasi Admin/Staff (lihat BR-19). | M |
 | FR-PORTAL-04 | Pelanggan dapat melihat daftar dan detail riwayat rental serta status pembayaran pribadinya, dan membatalkan rental aktif pribadinya. | M |
@@ -284,7 +284,7 @@ UAS mewajibkan minimal tiga entitas dengan tambah, edit, hapus, dan detail. Rent
 
 - Aplikasi web Laravel dengan Blade + Tailwind CSS.
 - Autentikasi Admin/Staff dan registrasi/login Pelanggan.
-- Portal pelanggan publik (katalog kendaraan, detail & estimasi tarif, booking mandiri, riwayat rental/pembayaran, profil).
+- Portal pelanggan publik (landing page, katalog kendaraan, detail & estimasi tarif, booking mandiri, riwayat rental/pembayaran, profil).
 - Dashboard ringkasan dan grafik (Admin/Staff).
 - CRUD pelanggan, kendaraan, dan pembayaran; lifecycle rental.
 - Pencarian, pagination, sorting, filter, upload gambar kendaraan.
@@ -398,7 +398,7 @@ Tidak digunakan: Bootstrap, framework JavaScript SPA, Breeze/Jetstream, Docker, 
 |---|---|---|
 | OQ-01 | Nama dan NIM anggota tim? | Selesai: lihat `README.md` dan `docs/PHASE_PLAN.md` |
 | OQ-02 | Kredensial MySQL lokal (user/password/port)? | Selesai: MySQL 9.1, `root`, port 3306, database `rentalgo` |
-| OQ-03 | Bonus yang ingin dikerjakan? | Selesai: REST API + PDF + commit rapi (direncanakan) |
+| OQ-03 | Bonus yang ingin dikerjakan? | Selesai: REST API + PDF + notifikasi booking + commit rapi (ADR-033); Docker tidak digunakan |
 | OQ-04 | Apakah dosen menerima UML berbentuk Mermaid? | Ya; PNG disiapkan jika diminta |
 | OQ-05 | Tanggal presentasi dan format slide? | Ditentukan Phase 5 |
 | OQ-06 | Apakah akun customer perlu login? | Ya — role `customer`, registrasi publik, dan portal pelanggan ditambahkan pada Phase 2 |

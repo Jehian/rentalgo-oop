@@ -1,7 +1,8 @@
 # Skema Database RentalGo
 
-Dokumen ini merancang database untuk aplikasi rental kendaraan. **Belum ada migration atau
-perubahan database yang dibuat pada Phase 0.**
+Dokumen ini mendokumentasikan database aplikasi rental kendaraan. Skema dirancang pada Phase 0,
+dibuat sebagai migration pada Phase 1, dan hanya bertambah satu migration setelahnya (kolom auth
+pelanggan, Phase 2). Phase 3–5 (PR #3–#8) tidak mengubah skema.
 
 ## 1. Prinsip Desain
 
@@ -120,7 +121,7 @@ filter tanggal dan deteksi overlap.
 | `method` | VARCHAR(20) | No | — | index | `cash`, `transfer` |
 | `status` | VARCHAR(20) | No | `pending` | index | `pending`, `paid`, `failed`, `cancelled` |
 | `paid_at` | DATETIME | Yes | NULL | — | Waktu lunas |
-| `notes` | TEXT | Yes | NULL | — | Catatan |
+| `notes` | TEXT | Yes | NULL | — | Catatan; booking pelanggan memakai label "Bayar lunas", "DP {n}%", atau "Pelunasan di tempat" (ADR-034) |
 | `created_at` | TIMESTAMP | Yes | NULL | — | — |
 | `updated_at` | TIMESTAMP | Yes | NULL | — | — |
 
@@ -365,6 +366,10 @@ Urutan yang direncanakan:
 5. `create_payments_table` — FK ke rentals.
 6. `add_auth_columns_to_customers_and_nullable_user_id_on_rentals` (Phase 2) — menambah `password`/`remember_token` pada `customers` untuk guard `customer` dan menjadikan `rentals.user_id` nullable.
 
+Status (12 Desember 2026): keenam migration sudah ada di `database/migrations/`
+(`2026_11_25_000001` sampai `000006`). Phase 3–5 tidak menambah migration; skema pembayaran DP/lunas
+(ADR-034) memakai kolom `payments.notes` yang sudah ada.
+
 Catatan:
 
 - Migrasi bawaan Laravel untuk users, cache, jobs, sessions tetap dipakai; panjang string terindeks
@@ -399,7 +404,8 @@ mysql -u root rentalgo < database/schema/rentalgo.sql
 
 5. Verifikasi dengan mengimpor ulang ke database kosong dan menjalankan smoke test.
 
-File SQL **tidak dibuat pada Phase 0**.
+File SQL belum dibuat per 12 Desember 2026 (folder `database/schema/` belum ada); dump dibuat di
+Phase 5 setelah aplikasi stabil di MySQL.
 
 ## 14. Pemetaan ke Requirement UAS
 
